@@ -5,6 +5,7 @@ const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Ch
 const p = await nav.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: w < 600, hasTouch: w < 600 });
 p.on('console', (m) => ['error', 'warn'].includes(m.type()) && console.log(m.type(), m.text().slice(0, 900))); p.on('pageerror', (e) => console.log('ERREUR', e.message)); p.on('requestfailed', (r) => console.log('MANQUE', r.url()));
 await p.goto(process.env.URL ?? 'http://localhost:9024/', { waitUntil: 'load' });
+await p.waitForFunction(() => window.__site?.etat().pret || document.documentElement.classList.contains('sans-3d'), { timeout: 40000 }); await p.evaluate(() => scrollTo(0, 400));
 await p.waitForFunction(() => window.__site?.etat().routePrete || document.documentElement.classList.contains('sans-3d'), { timeout: 40000 });
 await new Promise((r) => setTimeout(r, 900));
 if (couleur) { await p.click(`[data-couleur=${couleur}]`); await new Promise((r) => setTimeout(r, 2400)); }

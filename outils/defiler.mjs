@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core';
 setTimeout(() => { console.log('trop long'); process.exit(1); }, 45000);
 const [w = 1920, h = 1000] = process.argv.slice(2).map(Number);
 const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', ...(process.env.INTEL ? ['--force_low_power_gpu'] : [])] });
-const p = await nav.newPage(); await p.setViewport({ width: w, height: h }); await p.goto(process.env.URL ?? 'http://localhost:9024/'); await p.waitForFunction(() => __site.etat().routePrete, { timeout: 30000 });
+const p = await nav.newPage(); await p.setViewport({ width: w, height: h }); await p.goto(process.env.URL ?? 'http://localhost:9024/'); await p.waitForFunction(() => window.__site?.etat().pret, { timeout: 20000 }); await p.evaluate(() => scrollTo(0, 400)); await p.waitForFunction(() => __site.etat().routePrete, { timeout: 20000 });
 const r = await p.evaluate(async () => {
   document.documentElement.style.scrollBehavior = 'auto'; const fin = document.querySelector('#jeu').offsetTop, ts = [], ou = [], g = document.querySelector('#scene').getContext('webgl2'), px = new Uint8Array(4), carte = g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL).slice(0, 40);
   const suivre = (ms, f) => new Promise((ok) => { const t0 = performance.now(); let a = t0; const b = () => { g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); /* attend la carte graphique : sans cela on ne mesure que le processeur */ const t = performance.now(); ts.push(t - a); ou.push(Math.round(scrollY / innerHeight * 10) / 10); a = t; f?.((t - t0) / ms); t - t0 < ms ? requestAnimationFrame(b) : ok(); }; requestAnimationFrame(b); });

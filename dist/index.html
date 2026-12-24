@@ -8,7 +8,7 @@
 <meta name="description" content="Le 8 Américain comme on le joue au Togo, en 3D. Joue une manche ici, puis télécharge le jeu gratuit pour Windows et Android.">
 <meta name="theme-color" content="#9fd3e3">
 <meta property="og:title" content="8 Américain — Version Togolaise">
-<meta property="og:description" content="Le 8 Américain comme on le joue au Togo, en 3D. Windows et Android.">
+<meta property="og:description" content="Le 8 Américain comme on le joue au Togo, en 3D. Joue une manche ici. Gratuit sur Windows et Android.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://8americaintg.5.75.167.174.sslip.io/">
@@ -20,13 +20,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"8 Américain — Version Togolaise","description":"Le 8 Américain comme on le joue au Togo, en 3D.","url":"https://8americaintg.5.75.167.174.sslip.io/","image":"https://8americaintg.5.75.167.174.sslip.io/images/partage.jpg","inLanguage":"fr","genre":"Jeu de cartes","gamePlatform":["Windows","Android"],"operatingSystem":"Windows, Android","applicationCategory":"GameApplication","softwareVersion":"3.4","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":8},"offers":{"@type":"Offer","price":0,"priceCurrency":"XOF"}}</script>
 <link rel="icon" href="images/icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style-deee95fc.css">
-<link rel="preload" href="modeles/decor.glb" as="fetch" crossorigin>
-<link rel="preload" href="modeles/rahima.glb" as="fetch" crossorigin>
-<link rel="preload" href="modeles/ayite.glb" as="fetch" crossorigin>
-<link rel="preload" href="modeles/efoua.glb" as="fetch" crossorigin>
-<link rel="preload" href="modeles/kossi.glb" as="fetch" crossorigin>
-<link rel="preload" href="modeles/lettres.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="style-57486ff0.css">
+<link rel="modulepreload" href="site-aee05f8d.js">
+<link rel="modulepreload" href="fond-e531f44f.js" id="fond">
+<noscript><style>.main-huit, .jouer, .iphone, a[href="#partie"] { display: none !important; } .affiche { position: fixed; inset: 0; background: url("images/affiche.webp") center / cover; }</style></noscript>
+<link rel="preload" href="modeles/decor.glb" as="fetch" fetchpriority="low" crossorigin>
+<link rel="preload" href="modeles/rahima.glb" as="fetch" fetchpriority="low" crossorigin>
+<link rel="preload" href="modeles/ayite.glb" as="fetch" fetchpriority="low" crossorigin>
+<link rel="preload" href="modeles/efoua.glb" as="fetch" fetchpriority="low" crossorigin>
+<link rel="preload" href="modeles/kossi.glb" as="fetch" fetchpriority="low" crossorigin>
+<link rel="preload" href="modeles/lettres.json" as="fetch" fetchpriority="low" crossorigin>
 </head>
 <body>
 <a class="saut" href="#jeu">Aller au téléchargement</a>
@@ -43,84 +46,34 @@
   </nav>
 </header>
 <nav class="fil" aria-label="Règles et villes">
-  <div data-groupe="regles"><a href="#r-base">9<span class="cache"> : enseigne ou valeur</span></a><a href="#r-huit">8<span class="cache"> : choisir la couleur</span></a><a href="#r-feu">2<span class="cache"> : le feu</span></a><a href="#r-sept">7<span class="cache"> : rejouer</span></a><a href="#r-dix">10<span class="cache"> : changer de sens</span></a><a href="#r-valet">V<span class="cache"> : sauter un tour</span></a><a href="#r-joker">★<span class="cache"> Joker : refiler le feu</span></a><a href="#r-annonce">1<span class="cache"> : dire Carte</span></a></div>
+  <div data-groupe="regles"><a href="#r-base">9<span class="cache"> : enseigne ou valeur</span></a><a href="#r-huit">8<span class="cache"> : choisir l’enseigne</span></a><a href="#r-feu">2<span class="cache"> : le feu</span></a><a href="#r-sept">7<span class="cache"> : rejouer</span></a><a href="#r-dix">10<span class="cache"> : changer de sens</span></a><a href="#r-valet">V<span class="cache"> : sauter un tour</span></a><a href="#r-joker">★<span class="cache"> Joker : refiler le feu</span></a><a href="#r-annonce">!<span class="cache"> : dire Carte</span></a></div>
   <div data-groupe="route"><a href="#v-lome">Lomé</a><a href="#v-kpalime">Kpalimé</a><a href="#v-atakpame">Atakpamé</a><a href="#v-sokode">Sokodé</a><a href="#v-kara">Kara</a><a href="#v-dapaong">Dapaong</a></div>
 </nav>
 
 <main>
 <section class="accueil" id="accueil" data-plan="accueil">
-  <h1>8 Américain <small>Version Togolaise</small></h1>
   <div class="bas">
     <div class="phrase">
-      <strong>Version Togolaise</strong>
-      <p>Le jeu de cartes de chez nous, avec nos règles et nos villes. Gratuit sur Windows et Android.</p>
+      <h1><span>8 Américain</span> <small>Version Togolaise</small></h1>
+      <p>Le jeu de cartes de chez nous, avec nos règles et nos villes. <span>Gratuit sur Windows et Android.</span></p>
       <p class="boutons"><a class="bouton" href="#partie">Jouer une manche</a> <a class="bouton clair" href="#jeu">Télécharger</a></p>
     </div>
-    <div class="main-huit" role="group" aria-label="Pose un 8 et choisis la couleur">
-      <p><span class="attente">On installe la table</span><span class="pret">Pose un 8, choisis la couleur</span></p>
+    <div class="main-huit" role="group" aria-label="Pose un 8 et choisis l’enseigne">
+      <p><span class="attente">On installe la table</span><span class="pret">Pose un 8, tout change</span></p>
       <div class="eventail">
-        <button type="button" data-couleur="pique" aria-label="8 de pique" aria-pressed="false"><b>8</b><i data-signe="pique"></i></button>
-        <button type="button" data-couleur="coeur" class="rouge" aria-label="8 de cœur" aria-pressed="true"><b>8</b><i data-signe="coeur"></i></button>
-        <button type="button" data-couleur="trefle" aria-label="8 de trèfle" aria-pressed="false"><b>8</b><i data-signe="trefle"></i></button>
-        <button type="button" data-couleur="carreau" class="rouge" aria-label="8 de carreau" aria-pressed="false"><b>8</b><i data-signe="carreau"></i></button>
+        <button type="button" data-couleur="pique" aria-label="8 de pique" aria-pressed="false"><b>8</b><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 4C38 24 8 40 8 62c0 14 10 22 21 22 7 0 13-3 17-8-1 9-5 15-12 20h32c-7-5-11-11-12-20 4 5 10 8 17 8 11 0 21-8 21-22C92 40 62 24 50 4Z"/></svg></i></button>
+        <button type="button" data-couleur="coeur" class="rouge" aria-label="8 de cœur" aria-pressed="true"><b>8</b><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 94C40 78 6 58 6 32 6 17 17 7 29 7c10 0 17 6 21 15C54 13 61 7 71 7c12 0 23 10 23 25 0 26-34 46-44 62Z"/></svg></i></button>
+        <button type="button" data-couleur="trefle" aria-label="8 de trèfle" aria-pressed="false"><b>8</b><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 5c13 0 22 9 22 21 0 6-2 11-6 15 3-1 6-2 9-2 12 0 20 9 20 21S86 82 75 82c-9 0-16-5-20-12 0 11 4 19 12 25H33c8-6 12-14 12-25-4 7-11 12-20 12C14 82 5 72 5 60s8-21 20-21c3 0 6 1 9 2-4-4-6-9-6-15C28 14 37 5 50 5Z"/></svg></i></button>
+        <button type="button" data-couleur="carreau" class="rouge" aria-label="8 de carreau" aria-pressed="false"><b>8</b><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 2C58 20 72 38 88 50 72 62 58 80 50 98 42 80 28 62 12 50 28 38 42 20 50 2Z"/></svg></i></button>
       </div>
       <span id="annonce" class="cache" aria-live="polite"></span>
     </div>
   </div>
 </section>
 
-<section class="regles" id="regles" aria-label="Les règles">
-  <article id="r-base" data-plan="base"><div class="carte rouge"><b class="coin">9<i data-signe="coeur"></i></b>
-    <h2>Même enseigne ou même valeur</h2>
-    <p>Un 9 de carreau appelle un carreau, ou un autre 9. Si rien ne passe, tu pioches. La première personne sans carte gagne la manche.</p></div></article>
-  <article id="r-huit" data-plan="huit"><div class="carte"><b class="coin">8<i data-signe="pique"></i></b>
-    <h2>Le 8 choisit la couleur</h2>
-    <p>Il se pose sur n’importe quelle carte, et tu décides de l’enseigne à suivre. Ne le garde pas trop longtemps : il compte 32 points contre toi, 64 pour le 8 de pique.</p></div></article>
-  <article id="r-feu" data-plan="feu"><div class="carte"><b class="coin">2<i data-signe="pique"></i></b>
-    <h2>L’As et le 2 mettent le feu</h2>
-    <p>L’As fait piocher une carte. Le 2 en fait piocher deux, puis une à la personne d’après. Le 2 de pique : quatre, deux, puis une. Pour éteindre, pose la même valeur ou un 8. Les piques résistent mieux.</p></div></article>
-  <article id="r-sept" data-plan="sept"><div class="carte"><b class="coin">7<i data-signe="trefle"></i></b>
-    <h2>Le 7 te fait rejouer</h2>
-    <p>Tu poses une deuxième carte aussitôt. Attention, on ne finit jamais une manche sur un 7.</p></div></article>
-  <article id="r-dix" data-plan="dix"><div class="carte"><b class="coin">10<i data-signe="trefle"></i></b>
-    <h2>Le 10 retourne la table</h2>
-    <p>Le jeu repart dans l’autre sens. La carte que tu préparais pour ta gauche ira à ta droite.</p></div></article>
-  <article id="r-valet" data-plan="valet"><div class="carte rouge"><b class="coin">V<i data-signe="coeur"></i></b>
-    <h2>Le Valet saute quelqu’un</h2>
-    <p>La personne suivante passe son tour. Le Valet de pique en saute deux.</p></div></article>
-  <article id="r-joker" data-plan="joker"><div class="carte rouge"><b class="coin">★</b>
-    <h2>Le Joker refile le feu</h2>
-    <p>Une sanction te tombe dessus ? Pose un Joker, elle passe à la personne suivante, intacte.</p></div></article>
-  <article id="r-annonce" data-plan="annonce"><div class="carte rouge"><b class="coin">1<i data-signe="carreau"></i></b>
-    <h2>Dis « Carte ! »</h2>
-    <p>Annonce-le avant de poser ton avant-dernière carte. Si tu oublies, c’est quatre cartes de plus.</p>
-    <a class="bouton" href="#partie">J’ai compris, je joue</a></div></article>
-</section>
-
-<section class="route" id="route" aria-label="La Route du 8">
-  <article data-plan="ville" data-ville="0" id="v-lome"><div class="carte"><h2>La Route du 8 part de Lomé</h2>
-    <p>Six villes du sud au nord, dix-huit adversaires. Au Grand Marché, Da Efoua règne sur les tables : dix secondes par tour, pas une de plus.</p></div></article>
-  <article data-plan="ville" data-ville="1" id="v-kpalime"><div class="carte"><h2>Kpalimé</h2>
-    <p>Dans les plantations, Frère Kossi se souvient de chaque carte. On joue long : six manches, et le meilleur total gagne.</p></div></article>
-  <article data-plan="ville" data-ville="2" id="v-atakpame"><div class="carte"><h2>Atakpamé</h2>
-    <p>À la gare routière, Chauffeur Napo n’attend personne. Dix secondes par tour, le car va partir.</p></div></article>
-  <article data-plan="ville" data-ville="3" id="v-sokode"><div class="carte"><h2>Sokodé</h2>
-    <p>La nuit du marché se joue à la lampe. Tante Rahima ne te laisse que quatre cartes en main.</p></div></article>
-  <article data-plan="ville" data-ville="4" id="v-kara"><div class="carte"><h2>Kara</h2>
-    <p>Pendant la fête d’Evala, Essowè joue comme on lutte : jusqu’au bout, en 50 points.</p></div></article>
-  <article data-plan="ville" data-ville="5" id="v-dapaong"><div class="carte"><h2>Dapaong</h2>
-    <p>Tout au nord, quelqu’un attend à la frontière. On l’appelle Le Huitième, et personne ne le décrit pareil.</p></div></article>
-</section>
-
-<section class="ensemble" aria-label="Jouer ensemble">
-  <article data-plan="ensemble"><div class="carte"><h2>Une table, jusqu’à huit</h2>
-    <p>Joue contre l’ordinateur, ou retrouve tes amis en réseau et en ligne. En ville, tu croises les autres joueurs : regarde leur partie, encourage-les, ou défie-les.</p>
-    <p>Et pour savoir qui est vraiment le plus fort, il y a la Coupe du 8.</p></div></article>
-</section>
-
 <section class="vrai" aria-labelledby="t-vrai">
   <h2 id="t-vrai">Dans le jeu</h2>
-  <div class="images">
+  <div class="images" tabindex="0" role="group" aria-label="Images du jeu">
     <figure><img src="images/jeu-table.webp" width="1440" height="810" loading="lazy" decoding="async" alt="Une partie à huit devant la cathédrale de Lomé, au coucher du soleil, avec sa main de cartes en bas de l’écran"><figcaption>Une table de huit, devant la cathédrale</figcaption></figure>
     <figure><img src="images/jeu-ciel.webp" width="960" height="540" loading="lazy" decoding="async" alt="Lomé vue du ciel : le Grand Marché, la cathédrale et la mer"><figcaption>Lomé, d’après ses vraies rues</figcaption></figure>
     <figure><img src="images/jeu-lome.webp" width="960" height="540" loading="lazy" decoding="async" alt="La cathédrale, un étal de pagnes et le grand panneau des adversaires à battre"><figcaption>Les adversaires à battre, affichés en grand</figcaption></figure>
@@ -130,16 +83,71 @@
   </div>
 </section>
 
+<section class="regles" id="regles" aria-labelledby="t-r">
+  <h2 id="t-r" class="cache">Les règles</h2>
+  <article id="r-base" data-plan="base"><div class="carte rouge"><b class="coin">9<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 94C40 78 6 58 6 32 6 17 17 7 29 7c10 0 17 6 21 15C54 13 61 7 71 7c12 0 23 10 23 25 0 26-34 46-44 62Z"/></svg></i></b>
+    <h3>Même enseigne ou même valeur</h3>
+    <p>Un 9 de carreau appelle un carreau, ou un autre 9. Si rien ne passe, tu pioches. La première personne sans carte gagne la manche.</p></div></article>
+  <article id="r-huit" data-plan="huit"><div class="carte"><b class="coin">8<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 4C38 24 8 40 8 62c0 14 10 22 21 22 7 0 13-3 17-8-1 9-5 15-12 20h32c-7-5-11-11-12-20 4 5 10 8 17 8 11 0 21-8 21-22C92 40 62 24 50 4Z"/></svg></i></b>
+    <h3>Le 8 choisit l’enseigne</h3>
+    <p>Il se pose sur n’importe quelle carte, et tu décides de l’enseigne à suivre. Ne le garde pas trop longtemps : il compte 32 points contre toi, 64 pour le 8 de pique.</p></div></article>
+  <article id="r-feu" data-plan="feu"><div class="carte"><b class="coin">2<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 4C38 24 8 40 8 62c0 14 10 22 21 22 7 0 13-3 17-8-1 9-5 15-12 20h32c-7-5-11-11-12-20 4 5 10 8 17 8 11 0 21-8 21-22C92 40 62 24 50 4Z"/></svg></i></b>
+    <h3>L’As et le 2 mettent le feu</h3>
+    <p>L’As fait piocher une carte. Le 2 en fait piocher deux, puis une à la personne d’après. Le 2 de pique : quatre, deux, puis une. Pour éteindre, pose la même valeur ou un 8. Les piques résistent mieux.</p></div></article>
+  <article id="r-sept" data-plan="sept"><div class="carte"><b class="coin">7<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 5c13 0 22 9 22 21 0 6-2 11-6 15 3-1 6-2 9-2 12 0 20 9 20 21S86 82 75 82c-9 0-16-5-20-12 0 11 4 19 12 25H33c8-6 12-14 12-25-4 7-11 12-20 12C14 82 5 72 5 60s8-21 20-21c3 0 6 1 9 2-4-4-6-9-6-15C28 14 37 5 50 5Z"/></svg></i></b>
+    <h3>Le 7 te fait rejouer</h3>
+    <p>Tu poses une deuxième carte aussitôt. Attention, on ne finit jamais une manche sur un 7.</p></div></article>
+  <article id="r-dix" data-plan="dix"><div class="carte"><b class="coin">10<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 5c13 0 22 9 22 21 0 6-2 11-6 15 3-1 6-2 9-2 12 0 20 9 20 21S86 82 75 82c-9 0-16-5-20-12 0 11 4 19 12 25H33c8-6 12-14 12-25-4 7-11 12-20 12C14 82 5 72 5 60s8-21 20-21c3 0 6 1 9 2-4-4-6-9-6-15C28 14 37 5 50 5Z"/></svg></i></b>
+    <h3>Le 10 retourne la table</h3>
+    <p>Le jeu repart dans l’autre sens. La carte que tu préparais pour ta gauche ira à ta droite. À deux, il ne change rien.</p></div></article>
+  <article id="r-valet" data-plan="valet"><div class="carte rouge"><b class="coin">V<i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 94C40 78 6 58 6 32 6 17 17 7 29 7c10 0 17 6 21 15C54 13 61 7 71 7c12 0 23 10 23 25 0 26-34 46-44 62Z"/></svg></i></b>
+    <h3>Le Valet saute quelqu’un</h3>
+    <p>La personne suivante passe son tour. Le Valet de pique en saute deux.</p></div></article>
+  <article id="r-joker" data-plan="joker"><div class="carte rouge"><b class="coin">★</b>
+    <h3>Le Joker refile le feu</h3>
+    <p>Une sanction te tombe dessus ? Pose un Joker, elle passe à la personne suivante, intacte.</p></div></article>
+  <article id="r-annonce" data-plan="annonce"><div class="carte rouge"><b class="coin">!</b>
+    <h3>Dis « Carte ! »</h3>
+    <p>Annonce-le avant de poser ton avant-dernière carte. Si tu oublies, c’est quatre cartes de plus.</p>
+    <a class="bouton" href="#partie">J’ai compris, je joue</a></div></article>
+</section>
+
+<section class="route" id="route" aria-labelledby="t-v">
+  <h2 id="t-v" class="cache">La Route du 8</h2>
+  <article data-plan="ville" data-ville="0" id="v-lome"><div class="carte"><h3>La Route du 8 part de Lomé</h3>
+    <p>Six villes du sud au nord, dix-huit adversaires. Au Grand Marché, Da Efoua règne sur les tables : dix secondes par tour, pas une de plus.</p></div></article>
+  <article data-plan="ville" data-ville="1" id="v-kpalime"><div class="carte"><h3>Kpalimé</h3>
+    <p>Dans les plantations, Frère Kossi se souvient de chaque carte. On joue long : six manches, et le meilleur total gagne.</p></div></article>
+  <article data-plan="ville" data-ville="2" id="v-atakpame"><div class="carte"><h3>Atakpamé</h3>
+    <p>À la gare routière, Chauffeur Napo n’attend personne. Dix secondes par tour, le car va partir.</p></div></article>
+  <article data-plan="ville" data-ville="3" id="v-sokode"><div class="carte"><h3>Sokodé</h3>
+    <p>La nuit du marché se joue à la lampe. Tante Rahima ne te laisse que quatre cartes en main.</p></div></article>
+  <article data-plan="ville" data-ville="4" id="v-kara"><div class="carte"><h3>Kara</h3>
+    <p>Pendant la fête d’Evala, Essowè joue comme on lutte : jusqu’au bout, en 50 points.</p></div></article>
+  <article data-plan="ville" data-ville="5" id="v-dapaong"><div class="carte"><h3>Dapaong</h3>
+    <p>Tout au nord, quelqu’un attend à la frontière. On l’appelle Le Huitième, et personne ne le décrit pareil.</p></div></article>
+</section>
+
+<section class="ensemble" aria-label="Jouer ensemble">
+  <article data-plan="ensemble"><div class="carte"><h3>Une table, jusqu’à huit</h3>
+    <p>Joue contre l’ordinateur, ou retrouve tes amis en réseau et en ligne. En ville, tu croises les autres joueurs : regarde leur partie, encourage-les, ou défie-les.</p>
+    <p>Et pour savoir qui est vraiment le plus fort, il y a la Coupe du 8.</p></div></article>
+</section>
+
 <section class="jeu" id="jeu" data-plan="jeu">
   <h2>Prends une carte</h2>
   <p class="iphone">Le jeu n’existe pas encore sur iPhone. En attendant, <a href="#partie">joue une manche ici</a>.</p>
   <div class="deux">
-    <a class="carte rouge" href="https://github.com/merek7/8americian/releases/latest/download/8American.exe"><b class="coin">W<i data-signe="carreau"></i></b><strong>Windows</strong><span>Télécharger, 212 Mo</span></a>
-    <a class="carte" href="https://github.com/merek7/8americian/releases/latest/download/8American.apk"><b class="coin">A<i data-signe="trefle"></i></b><strong>Android</strong><span>Télécharger, 132 Mo</span></a>
+    <a class="carte rouge" href="https://github.com/merek7/8americian/releases/download/v3.4/8American.exe"><b class="coin"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 2C58 20 72 38 88 50 72 62 58 80 50 98 42 80 28 62 12 50 28 38 42 20 50 2Z"/></svg></i></b><strong>Windows</strong><span>Télécharger, 212 Mo</span></a>
+    <a class="carte" href="https://github.com/merek7/8americian/releases/download/v3.4/8American.apk"><b class="coin"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 5c13 0 22 9 22 21 0 6-2 11-6 15 3-1 6-2 9-2 12 0 20 9 20 21S86 82 75 82c-9 0-16-5-20-12 0 11 4 19 12 25H33c8-6 12-14 12-25-4 7-11 12-20 12C14 82 5 72 5 60s8-21 20-21c3 0 6 1 9 2-4-4-6-9-6-15C28 14 37 5 50 5Z"/></svg></i></b><strong>Android</strong><span>Télécharger, 132 Mo</span></a>
     <div class="viser"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h2m1 0h4m1 0h1m3 0h2m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m1 0h2m3 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m3 0h3m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m3 0h3m2 0h2m1 0h1m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m2 0h1m3 0h1m5 0h2m1 0h1M0 8.5h1m1 0h5m2 0h1m3 0h1m1 0h3m4 0h2m2 0h5M0 9.5h2m1 0h3m8 0h3m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2M2 10.5h2m1 0h2m5 0h1m2 0h1m2 0h1m1 0h3m3 0h1m1 0h1m1 0h3M0 11.5h2m3 0h1m5 0h1m2 0h1m1 0h1m2 0h3m3 0h1m2 0h4M1 12.5h1m2 0h4m4 0h1m2 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h1M1 13.5h4m2 0h2m3 0h5m3 0h2m1 0h2m1 0h4m1 0h2M6 14.5h1m1 0h2m4 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h3M1 15.5h2m1 0h2m3 0h6m1 0h2m1 0h4m2 0h3m1 0h1M0 16.5h3m3 0h1m1 0h3m1 0h3m1 0h2m1 0h1m2 0h3m2 0h2m1 0h1m1 0h1M0 17.5h2m1 0h2m2 0h2m2 0h3m1 0h1m1 0h4m2 0h1m1 0h3m1 0h4M1 18.5h1m1 0h1m1 0h3m1 0h5m2 0h2m4 0h1m2 0h1m1 0h2m1 0h1M0 19.5h2m1 0h1m1 0h1m3 0h1m4 0h2m1 0h2m1 0h1m4 0h1m1 0h4M3 20.5h4m3 0h4m2 0h1m3 0h5m1 0h2m1 0h1M0 21.5h2m5 0h2m1 0h1m3 0h2m1 0h2m2 0h1m2 0h3m1 0h2m2 0h1M0 22.5h1m3 0h1m1 0h1m2 0h8m3 0h2m1 0h2m1 0h1m2 0h3M0 23.5h1m1 0h4m1 0h2m2 0h2m2 0h1m5 0h2M0 24.5h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h6m1 0h1m1 0h8m1 0h1M8 25.5h1m2 0h5m2 0h4m2 0h1m3 0h1m1 0h2M0 26.5h7m2 0h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1M0 27.5h1m5 0h1m1 0h2m1 0h3m1 0h2m2 0h6m3 0h5M0 28.5h1m1 0h3m1 0h1m1 0h2m3 0h1m4 0h2m1 0h1m2 0h6m1 0h1M0 29.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m3 0h1m1 0h4m2 0h1m1 0h2M0 30.5h1m1 0h3m1 0h1m1 0h3m1 0h1m6 0h1m1 0h1m2 0h1m1 0h2m1 0h2M0 31.5h1m5 0h1m2 0h1m3 0h1m2 0h1m1 0h6m1 0h2m1 0h1M0 32.5h7m1 0h1m2 0h1m5 0h3m2 0h1m4 0h1m3 0h1"/></svg>
 <span>Vise ce code pour continuer sur ton téléphone</span></div>
   </div>
-  <p class="version">Version 3.4, gratuite, sans compte à créer.</p>
+  <div class="version">
+    <p><b>Version 3.4, gratuite, sans compte à créer.</b> Le fichier est lourd, prends-le plutôt en Wi-Fi.</p>
+    <p>Android 7 ou plus, 64 bits. Le jeu demande trois choses : Internet, la vibration, et le droit d’installer ses mises à jour.</p>
+    <p>Windows 10 ou plus, 64 bits. Un avertissement s’affiche au lancement : <a href="#avertissement">voici pourquoi</a>.</p>
+  </div>
 </section>
 </main>
 
@@ -156,7 +164,7 @@
           <tr><th scope="row">7</th><td>Tu rejoues</td><td>7</td></tr>
           <tr><th scope="row">8</th><td>Se pose sur tout, éteint le feu, choisit l’enseigne</td><td>32</td></tr>
           <tr><th scope="row">8 de pique</th><td>Pareil, et c’est le seul 8 qui éteint le 2 de pique</td><td>64</td></tr>
-          <tr><th scope="row">10</th><td>Change le sens du jeu</td><td>10</td></tr>
+          <tr><th scope="row">10</th><td>Change le sens du jeu (rien à deux)</td><td>10</td></tr>
           <tr><th scope="row">Valet</th><td>Saute une personne</td><td>11</td></tr>
           <tr><th scope="row">Valet de pique</th><td>Saute deux personnes</td><td>22</td></tr>
           <tr><th scope="row">Joker</th><td>Se pose sur tout, refile le feu</td><td>50</td></tr>
@@ -164,47 +172,46 @@
           <tr><th scope="row">3, 4, 5, 6, 9</th><td>Rien de spécial</td><td>Leur valeur</td></tr>
         </tbody>
       </table>
-      <p>On reçoit de trois à huit cartes, au hasard à chaque manche. À la fin, chaque carte qui reste en main compte contre toi : le plus petit total gagne.</p>
+      <p>On reçoit de trois à huit cartes, au hasard à chaque manche. À la fin, chaque carte qui reste en main compte contre toi. Au choix, on joue un nombre de manches et le plus petit total gagne, ou bien on sort dès qu’on atteint la limite de points.</p>
     </div>
   </section>
   <section aria-labelledby="t-q">
     <h2 id="t-q">Avant d’installer</h2>
-    <details><summary>Windows affiche un avertissement</summary><p>Le jeu n’est pas encore signé, donc Windows prévient. Clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
+    <details id="avertissement"><summary>Windows affiche un avertissement</summary><p>Le jeu n’est pas encore signé, donc Windows prévient. Clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
     <details><summary>Installer le jeu sur Android</summary><p>Ouvre le fichier téléchargé. Android demande d’autoriser l’installation depuis ton navigateur : accepte, puis reviens en arrière. Il faut un téléphone 64 bits.</p></details>
     <details><summary>Jouer sans connexion</summary><p>La Route du 8, les parties contre l’ordinateur et le tutoriel marchent sans Internet. Il en faut pour jouer en ligne et écouter la radio.</p></details>
     <details><summary>Recevoir les nouveautés</summary><p>Quand une version sort, le jeu te prévient et propose de l’installer. Tu gardes ta progression.</p></details>
-    <details><summary>Ce que la version 3.4 apporte</summary><p>Lomé gagne des feux tricolores, des arrêts de bus et un coin pour chaque adversaire. Un compteur suit ta conquête de la ville. En ligne, une personne absente ne bloque plus la table.</p></details>
-    <details><summary>Vérifier le fichier téléchargé</summary><p>Compare l’empreinte SHA-256 de ton fichier avec celle-ci.</p><p>Windows : <code>814bead4b18cbcc89ee25bc5d20e462047f89bd2f6fe5678e5ae4503695f3ddd</code></p><p>Android : <code>26107483a7da6c8a24ed0636441c1ce4cd8e70450e8345d6d99c8487a4d8d06a</code></p></details>
+    <details data-nouveautes="3.4"><summary>Ce que la version 3.4 apporte</summary><p>Lomé gagne des feux tricolores, des arrêts de bus et un coin pour chaque adversaire. Un compteur suit ta conquête de la ville. En ligne, une personne absente ne bloque plus la table.</p></details>
+    <details><summary>Vérifier le fichier téléchargé</summary><p>Compare l’empreinte SHA-256 de ton fichier avec celle-ci. Toutes les versions sont publiées sur <a href="https://github.com/merek7/8americian/releases">GitHub</a>.</p><p>Windows : <code>814bead4b18cbcc89ee25bc5d20e462047f89bd2f6fe5678e5ae4503695f3ddd</code></p><p>Android : <code>26107483a7da6c8a24ed0636441c1ce4cd8e70450e8345d6d99c8487a4d8d06a</code></p></details>
   </section>
   <footer>
     <p><a class="bouton" href="https://wa.me/?text=Regarde%20ce%20jeu%20%3A%20le%208%20Am%C3%A9ricain%20comme%20on%20le%20joue%20au%20Togo.%20https://8americaintg.5.75.167.174.sslip.io/" target="_blank" rel="noopener">Envoyer le site sur WhatsApp</a></p>
     <p>8 Américain — Version Togolaise, version 3.4. Une question ? <a href="mailto:kmerek7@protonmail.com">kmerek7@protonmail.com</a></p>
-    <p>Carte et routes : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Polices Dela Gothic One et Andika, licence OFL.</p>
-    <p>Ce site ne dépose aucun cookie et ne suit personne.</p>
+    <p>Carte et routes : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Couverture du sol : © <a href="https://esa-worldcover.org">ESA WorldCover</a> 2021, données Copernicus Sentinel modifiées, CC BY 4.0, repeinte pour le jeu.</p>
+    <p>Aucun cookie, aucun outil de suivi. <a href="mentions.html">Mentions et données</a>, <a href="licences.txt">licences</a>.</p>
   </footer>
 </div>
 
-<section class="partie" id="partie" aria-label="Manche d’essai" hidden>
+<section class="partie" id="partie" aria-label="Manche d’essai" tabindex="-1" hidden>
   <button type="button" class="quitter">Quitter</button>
-  <div class="tetes" aria-hidden="true"></div>
-  <div class="dessus" aria-hidden="true"></div>
+  <div class="tetes" role="group" aria-label="Adversaires"></div>
   <div class="bord">
-    <p class="etat" role="status"></p>
-    <div class="actions"><button type="button" class="piocher" disabled>Piocher</button><button type="button" class="crier" aria-pressed="false" hidden>Dire « Carte ! »</button><button type="button" class="stop" hidden>Carte stop : poser les deux</button></div>
+    <div class="consigne"><div class="dessus" aria-hidden="true"></div><p class="etat" role="status"></p><button type="button" class="piocher" disabled>Piocher</button></div>
+    <div class="actions"><button type="button" class="crier" aria-pressed="false" hidden>Dire « Carte ! »</button><button type="button" class="stop" hidden>Carte stop : poser les deux</button></div>
     <div class="mienne" role="group" aria-label="Ta main"></div>
   </div>
   <div class="choix" role="group" aria-label="Enseigne demandée" hidden>
-    <button type="button" data-enseigne="pique"><i data-signe="pique"></i>Pique</button>
-    <button type="button" class="rouge" data-enseigne="coeur"><i data-signe="coeur"></i>Cœur</button>
-    <button type="button" data-enseigne="trefle"><i data-signe="trefle"></i>Trèfle</button>
-    <button type="button" class="rouge" data-enseigne="carreau"><i data-signe="carreau"></i>Carreau</button>
+    <button type="button" data-enseigne="pique"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 4C38 24 8 40 8 62c0 14 10 22 21 22 7 0 13-3 17-8-1 9-5 15-12 20h32c-7-5-11-11-12-20 4 5 10 8 17 8 11 0 21-8 21-22C92 40 62 24 50 4Z"/></svg></i>Pique</button>
+    <button type="button" class="rouge" data-enseigne="coeur"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 94C40 78 6 58 6 32 6 17 17 7 29 7c10 0 17 6 21 15C54 13 61 7 71 7c12 0 23 10 23 25 0 26-34 46-44 62Z"/></svg></i>Cœur</button>
+    <button type="button" data-enseigne="trefle"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 5c13 0 22 9 22 21 0 6-2 11-6 15 3-1 6-2 9-2 12 0 20 9 20 21S86 82 75 82c-9 0-16-5-20-12 0 11 4 19 12 25H33c8-6 12-14 12-25-4 7-11 12-20 12C14 82 5 72 5 60s8-21 20-21c3 0 6 1 9 2-4-4-6-9-6-15C28 14 37 5 50 5Z"/></svg></i>Trèfle</button>
+    <button type="button" class="rouge" data-enseigne="carreau"><i><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 2C58 20 72 38 88 50 72 62 58 80 50 98 42 80 28 62 12 50 28 38 42 20 50 2Z"/></svg></i>Carreau</button>
   </div>
   <div class="bilan" role="dialog" aria-labelledby="t-bilan" hidden>
     <h2 id="t-bilan"></h2><ol></ol>
     <p>Dans le jeu, ces points s’ajoutent de manche en manche. Moins tu en as, mieux c’est.</p>
-    <div><button type="button" class="bouton rejouer">Rejouer</button><a class="bouton clair prendre" href="#jeu">Télécharger le jeu</a><a class="bouton clair defier" href="#" target="_blank" rel="noopener">Défier sur WhatsApp</a></div>
+    <div><button type="button" class="bouton rejouer">Rejouer</button><button type="button" class="bouton clair autre"></button><a class="bouton clair prendre" href="#jeu">Télécharger le jeu</a><a class="bouton clair defier" href="#" target="_blank" rel="noopener">Défier sur WhatsApp</a></div>
   </div>
 </section>
-<script type="module" src="site-0f2a787a.js"></script>
+<script type="module" src="site-aee05f8d.js"></script>
 </body>
 </html>

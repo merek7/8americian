@@ -90,8 +90,8 @@ export class Table {
     await pause();
     this.titreLarge = lettres(police, '8 Américain', 0.62); this.titreLarge.position.set(0, 0.80, -1.75);
     await pause();
-    this.titreHaut = new THREE.Group(); const huit = lettres(police, '8', 0.95), reste = lettres(police, 'Américain', 0.335);
-    huit.position.y = 0.36; this.titreHaut.add(huit, reste); this.titreHaut.position.set(0, 1.05, -1.2);
+    this.titreHaut = new THREE.Group(); const huit = lettres(police, '8', 0.62), reste = lettres(police, 'Américain', 0.335);
+    huit.position.y = 0.32; this.titreHaut.add(huit, reste); this.titreHaut.position.set(0, 1.05, -1.2);
     S.add(this.titreLarge, this.titreHaut);
     this.pioche = paquet(Array.from({ length: 9 }, (_, i) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2, 0, (i % 5 - 2) * 0.012)).setPosition(0, 0.004 + i * 0.0028, 0))); this.pioche.position.set(-0.13, TAPIS, 0.05); S.add(this.pioche);
     // Le sens du jeu, au centre du tapis : ne se montre qu'à la règle du 10.

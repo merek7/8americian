@@ -18,7 +18,7 @@ for (let k = 0; k < manches; k++) {
     const non = await p.$('.mienne .non'); if (non && refus < 6) { refus++; await non.evaluate((b) => b.click()); await attendre(60); if (!(await p.evaluate(() => __partie.attend()))) { erreurs++; console.log('ERREUR : carte interdite acceptée'); } }
     if (m.mains[0].length === 2) await p.$eval('.crier', (b) => b.getAttribute('aria-pressed') === 'false' && b.click());
     const d = decider({ ...m, jouables: () => m.mains[0].filter((c) => legale(c, m)) });
-    coups++;
+    coups++; if (process.env.SUIVI) console.log(coups, m.mains.map((x) => x.length).join(" "), Math.round((Date.now() - debut) / 1000));
     if (!d) { await p.click('.piocher'); continue; }
     await p.evaluate((c) => { const L = { 0: '★', 1: 'A', 11: 'V', 12: 'D', 13: 'R' }, S = { coeur: 'cœur', trefle: 'trèfle', carreau: 'carreau', pique: 'pique' }, nom = c.v ? `${{ 1: 'As', 11: 'Valet', 12: 'Dame', 13: 'Roi' }[c.v] ?? c.v} de ${S[c.s]}` : 'Joker'; [...document.querySelectorAll('.mienne button')].find((b) => b.getAttribute('aria-label') === nom).click(); }, d.carte);
     if (await p.$eval('.choix', (c) => !c.hidden)) { if (k === 0) await photo('choix'); await p.click(`[data-enseigne=${d.choix}]`); }

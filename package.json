@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node construire.mjs",
+    "build": "node essais/regles.mjs && node construire.mjs",
     "dev": "node construire.mjs --serveur"
   },
   "devDependencies": {
