@@ -93,14 +93,15 @@ function lancerFond() {
     if (etapes[i].ville >= 0 && routePrete) route.gens[etapes[i].ville].geste('victoire', 'malin', 2.5);
   };
 
-  // ── Le coup de pinceau.
+  // ── Le coup de pinceau : il part toujours de la carte posée.
+  const vide = new THREE.Scene();
+  const centrer = () => { const c = new THREE.Vector3(0.09, TAPIS, 0.05).project(camT); planche.u.uCentre.value.set(c.x * 0.5 + 0.5, c.y * 0.5 + 0.5); };
   jeu.demander = async (nom) => {
     if (encours) { souhait = nom; return; }      // le dernier 8 posé gagne, dès que la vague en cours est finie
     table.gens.forEach((p, i) => i !== 1 && p.geste(['table-oui', '', 'table-joie', 'table-reflechir'][i], ['joie', '', 'joie', 'doute'][i]));
     encours = { attente: true };
     await table.jouer('8', nom, calme);
-    const c = new THREE.Vector3(0.09, TAPIS, 0.05).project(camT);
-    planche.u.uCentre.value.set(c.x * 0.5 + 0.5, c.y * 0.5 + 0.5);
+    centrer();
     encours = { ancienne: couleur, t: calme ? 1 : 0 }; couleur = nom; peindrePage(nom);
   };
   jeu.pret = () => pret;
@@ -109,6 +110,8 @@ function lancerFond() {
   addEventListener('pointermove', (e) => souris.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), { passive: true });
 
   let lisse = null, avant = performance.now(), images = 0, somme = 0, hauteur = -1; const finie = $('.fin');
+  // À l'ouverture, le titre sort du sol et dépasse un peu avant de se poser.
+  const lever = () => { if (!encours?.ouverture) return 1; const x = THREE.MathUtils.clamp((encours.t - 0.22) / 0.62, 0, 1) - 1; return 1 + 2.2 * x ** 3 + 1.2 * x ** 2; };
   const marche = (t) => {
     requestAnimationFrame(marche);
     if (!pret || document.hidden) { avant = t; return; }
@@ -116,8 +119,8 @@ function lancerFond() {
     if (scrollY !== hauteur) { hauteur = scrollY; bouge = t; }
     const vif = t - bouge < 500 || table.vols.length > 0 || !!encours;
     if (t - avant < (vif || !doigt ? 12 : 31) || finie.getBoundingClientRect().top < 0) return;
-    const dt = Math.min(0.05, (t - avant) / 1000); somme += Math.min(t - avant, 120) / (vif || !doigt ? 20.5 : 50); avant = t;
-    // Sur une machine lente, on dessine moins de points plutôt que moins d'images.
+    const dt = Math.min(0.05, (t - avant) / 1000); somme += Math.min((t - avant) / (vif || !doigt ? 20.5 : 50), 2); avant = t;
+    // Sur une machine lente, on dessine moins de points plutôt que moins d'images. Un à-coup isolé ne compte que double.
     if (++images === 24) { if (somme > 24 && budget > 0.35e6) { budget *= 0.7; tailler(); } images = somme = 0; }
     const milieu = scrollY + innerHeight / 2;
     let i = 0; while (i < etapes.length - 1 && etapes[i + 1].c <= milieu) i++;
@@ -128,7 +131,7 @@ function lancerFond() {
     const surRoute = (e) => e.ville >= 0;
     const change = b && surRoute(a) !== surRoute(b);
     const ici = a.ville < 0 ? (b?.ville === 0 && k > 0 ? 0 : a.ville) : a.ville + (b && b.ville >= 0 ? k : 0);
-    table.dresser(i === 0 ? 1 - k : 0);
+    table.dresser((i === 0 ? 1 - k : 0) * lever());
     table.avancer(calme && lisse && !table.vols.length ? 0.0001 : dt, camT.position);
     rayon.setFromCamera(souris, camT); rayon.ray.at(1.2, table.regard);
     const vueT = { scene: table.scene, camera: camT, couleur }, vueR = { scene: route.scene, camera: camR, couleur };
@@ -141,8 +144,8 @@ function lancerFond() {
     }
     const vue = (surRoute(change && k === 1 ? b : a) && routePrete) ? vueR : vueT;
     if (encours && !encours.attente) {
-      encours.t = Math.min(1, encours.t + dt / 1.15);
-      if (encours.t < 1) { planche.dessiner(vue, { ...vue, couleur: encours.ancienne }, 1 - (1 - encours.t) ** 1.8); return; }
+      encours.t = Math.min(1, encours.t + dt / (encours.ouverture ? 1.5 : 1.15));
+      if (encours.t < 1) { planche.dessiner(vue, encours.ouverture ? { ...vue, scene: vide } : { ...vue, couleur: encours.ancienne }, 1 - (1 - encours.t) ** 1.8); return; }
       encours = null;
       if (souhait && souhait !== couleur) jeu.demander(souhait);
       souhait = null;
@@ -153,19 +156,20 @@ function lancerFond() {
   const mesurer = () => { for (const e of etapes) { const r = e.el.getBoundingClientRect(); e.c = r.top + scrollY + Math.min(r.height, innerHeight * 1.2) / 2; } if (etapes[0]) etapes[0].c = innerHeight / 2; };
   const tout = () => { tailler(); mesurer(); };
   new ResizeObserver(mesurer).observe(document.body); addEventListener('resize', tout);
-  // Tout se prépare derrière l'affiche ; la 3D ne se montre qu'une fois prête, en fondu.
+  // La page s'ouvre sur la couleur du ciel. Tout se prépare sans se montrer, puis le coup de pinceau peint la scène :
+  // rien n'est remplacé, donc aucune cassure.
   const pause = (ms = 0) => new Promise((f) => setTimeout(f, ms));
-  const preparerRoute = async () => {
-    await route.charger(pause); viser(camR, planDe(etapes.find((e) => e.ville === 0))); await planche.preparer(route.scene, camR); routePrete = true;
-  };
+  tailler(); const amorce = planche.amorcer();
   document.fonts.load('40px "Dela Gothic One"', '8').then(() => table.charger(pause)).then(async () => {
-    table.titreLarge.visible = table.titreHaut.visible = true; tout(); viser(camT, planDe(etapes[0]));
     for (const [v, e] of DISTRIBUEES) { face(v, e); await pause(); }
-    table.avancer(0, camT.position); await planche.preparer(table.scene, camT);
-    const suite = preparerRoute(); suite.catch(console.error);
-    await Promise.race([suite, pause(1800)]);
-    pret = true; tout(); racine.classList.add('vivant');
-  }).catch((e) => { console.error(e); racine.classList.add('sans-3d'); });
+    await amorce; tout(); viser(camT, planDe(etapes[0])); table.avancer(0, camT.position); await planche.preparer(table.scene, camT);
+    centrer(); encours = { ouverture: true, t: calme ? 1 : 0 };
+    planche.dessiner({ scene: table.scene, camera: camT, couleur }, { scene: vide, camera: camT, couleur }, 0);
+    pret = true; racine.classList.add('vivant');
+    table.gens.forEach((p, i) => setTimeout(() => p.geste(i % 2 ? 'table-joie' : 'table-poser', 'joie', 2.4), 500 + i * 170));
+    await pause(2600);
+    await route.charger(pause); viser(camR, planDe(etapes.find((e) => e.ville === 0))); await planche.preparer(route.scene, camR); routePrete = true;
+  }).catch((e) => { console.error(e); if (!pret) racine.classList.add('sans-3d'); });
   requestAnimationFrame(marche);
   window.__site = { table, route, camT, camR, etat: () => ({ pret, routePrete, points: Math.round(planche.a.width * planche.a.height / 1e4) / 100, vuPlan, appels: planche.rendu.info.render }) };
 }

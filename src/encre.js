@@ -221,7 +221,7 @@ export class Planche {
     const cible = () => { const c = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 0, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); c.textures[1].type = THREE.HalfFloatType; return c; };
     const grains = new Uint8Array(64 * 64); for (let i = 0; i < grains.length; i++) grains[i] = Math.random() * 256;
     const bruit = new THREE.DataTexture(grains, 64, 64, THREE.RedFormat); bruit.wrapS = bruit.wrapT = THREE.RepeatWrapping; bruit.minFilter = bruit.magFilter = THREE.LinearFilter; bruit.needsUpdate = true;
-    this.a = cible(); this.b = cible();
+    this.a = cible(); this.b = cible(); this.vus = new Set();
     this.plat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const plein = (f, u) => { const s = new THREE.Scene(), m = new THREE.Mesh(tri, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PASSE_S, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false })); m.frustumCulled = false; s.add(m); return s; };
@@ -235,27 +235,37 @@ export class Planche {
     this.a.setSize(L, H); this.b.setSize(L, H); this.u.uTaille.value.set(L, H);
     this.u.uTrait.value = Math.max(1.2, Math.min(2.5, l / 620)) * dpr; U.uTrame.value = 7 * dpr;
   }
-  /** Prépare une scène par petites tranches, derrière l'affiche : un programme de dessin par image, jamais tous d'un coup. */
+  /** Compile tous les programmes de dessin sur des triangles témoins, pendant que les modèles se téléchargent. */
+  async amorcer() {
+    const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(), os = new THREE.Bone(), sq = new THREE.Skeleton([os]);
+    // [genre, fusion, squelette, couleurs par sommet (0 : aucune)]
+    for (const [genre, fusion, squelette, teintes] of [['SOL', 0, 0, 0], ['DECOR', 1, 0, 3], ['', 1, 0, 3], ['LAMPE', 1, 0, 3], ['OMBRE_PORTEE', 0, 0, 3], ['OMBRE_PORTEE', 0, 0, 4], ['OMBRE_PORTEE', 0, 1, 4], ['HABIT', 0, 1, 4], ['', 0, 0, 4], ['', 0, 0, 0], ['IMAGE', 0, 0, 0], ['IMAGE', 1, 0, 0], ['CIEL', 0, 0, 0], ['DECOR', 0, 0, 4]]) {
+      const g = new THREE.BufferGeometry(), at = (n, t) => g.setAttribute(n, new THREE.Float32BufferAttribute(new Float32Array(3 * t), t));
+      at('position', 3); at('normal', 3); at('uv', 2); if (teintes) at('color', teintes); if (fusion) at('aInfo', 3);
+      if (squelette) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(12), 4)); at('skinWeight', 4); }
+      const m = matiere(genre, { vertexColors: teintes > 0 && genre !== 'SOL' }); if (fusion) m.defines.FUSION = '';
+      const o = squelette ? new THREE.SkinnedMesh(g, m) : new THREE.Mesh(g, m); if (squelette) o.bind(sq); S.add(o);
+    }
+    await this.preparer(S, cam);
+  }
+  /** Prépare une scène par petites tranches, sans rien montrer : un programme de dessin par image, jamais tous d'un coup. */
   async preparer(scene, camera) {
     const R = this.rendu, attendre = () => new Promise((f) => requestAnimationFrame(f));
-    R.setRenderTarget(this.a); const table = R.compileAsync(scene, camera);
-    R.setRenderTarget(null); await Promise.all([table, R.compileAsync(this.plume, this.plat)]);
-    R.setRenderTarget(this.a); await R.compileAsync(this.ciel, this.plat);
-    const vus = new Map(), images = new Set();
+    R.setRenderTarget(this.a); const lots = [R.compileAsync(scene, camera), R.compileAsync(this.ciel, this.plat)];
+    R.setRenderTarget(null); await Promise.all([...lots, R.compileAsync(this.plume, this.plat)]);
+    const neufs = new Map(), images = new Set();
     scene.traverse((o) => {
       if (!o.isMesh) return; const m = o.material, c = o.geometry.attributes.color;
-      const cle = Object.keys(m.defines ?? {}).join() + !!o.isSkinnedMesh + m.vertexColors + (c?.itemSize ?? 0); if (!vus.has(cle)) vus.set(cle, o);
+      const cle = Object.keys(m.defines ?? {}).join() + !!o.isSkinnedMesh + (m.vertexColors ? c?.itemSize ?? 0 : 0); if (!this.vus.has(cle)) neufs.set(cle, o);
       if (m.uniforms?.uCarte.value) images.add(m.uniforms.uCarte.value);
     });
     for (const i of images) { R.initTexture(i); await attendre(); }
-    const cadre = camera.layers.mask; camera.layers.set(5);
-    for (const o of vus.values()) {
-      const [masque, coupe] = [o.layers.mask, o.frustumCulled]; o.layers.enable(5); o.frustumCulled = false;
-      R.setRenderTarget(this.a); R.render(scene, camera); R.setRenderTarget(null);
-      o.layers.mask = masque; o.frustumCulled = coupe; await attendre();
+    for (const [cle, o] of neufs) {
+      const [masque, coupe, cadre] = [o.layers.mask, o.frustumCulled, camera.layers.mask]; o.layers.enable(5); o.frustumCulled = false; camera.layers.set(5);
+      R.setRenderTarget(this.b); R.render(scene, camera); R.setRenderTarget(null);
+      o.layers.mask = masque; o.frustumCulled = coupe; camera.layers.mask = cadre; this.vus.add(cle); await attendre();
     }
-    camera.layers.mask = cadre;
-    this.dessiner({ scene, camera, couleur: 'coeur' }, null, 1); await attendre();
+    R.setRenderTarget(this.b); R.render(scene, camera); R.setRenderTarget(null); await attendre();
   }
   _une(cible, vue) {
     peindre(vue.couleur); vue.avant?.();

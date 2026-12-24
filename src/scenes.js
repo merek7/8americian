@@ -156,7 +156,7 @@ export class Route {
     o.traverse((m) => {
       if (!m.isMesh) return;
       const n = m.name;
-      m.material = n.startsWith('fait') ? matiere('', { teinte: '#ffffff', glow: 1, vertexColors: false }) : n.startsWith('reste') ? matiere('', { teinte: '#000000', glow: 1, vertexColors: false }) : n === 'socle' ? matiere('CIEL') : matiere('DECOR', { part: n === 'relief' ? 0.35 : n === 'mer' ? 0.5 : 0.2 });
+      m.material = n.startsWith('fait') ? matiere('', { teinte: '#ffffff', glow: 1, vertexColors: false }) : n.startsWith('reste') ? matiere('', { teinte: '#000000', glow: 1, vertexColors: false }) : n === 'socle' ? matiere('CIEL', { vertexColors: false }) : matiere('DECOR', { part: n === 'relief' ? 0.35 : n === 'mer' ? 0.5 : 0.2 });
       const v = TOGO.villes[n];      // la petite maquette de chaque ville, posée à côté de sa personne
       if (v) { const g = new THREE.Group(); g.position.set(v[0] + 0.42, v[1], v[2] - 0.12); poses.push([g, m]); }
       if (n.startsWith('fait')) this.fait[+n.slice(5)] = m; if (n.startsWith('reste')) this.reste[+n.slice(6)] = m;
