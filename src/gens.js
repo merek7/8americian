@@ -40,10 +40,14 @@ export class Personne {
     this.etat = [...HUMEURS.calme]; this.voulu = HUMEURS.calme; this.retour = 0; this.clin = Math.random() * 4; this.cou = new THREE.Vector2();
     if (cartes) this._cartes(cartes);
   }
+  /** Le nombre de cartes tenues en éventail. */
+  tenir(nb) { if (nb !== this.nb) this._cartes(nb); }
   _cartes(nb) {
     const main = this.os.cartes_g; if (!main) return;
+    this.nb = nb; if (this.eventail) { main.remove(this.eventail); this.eventail.geometry.dispose(); this.eventail = null; }
+    if (!nb) return;
     const pas = THREE.MathUtils.degToRad(Math.min(11, 74 / Math.max(nb - 1, 1)));
-    main.add(paquet(Array.from({ length: nb }, (_, i) => {
+    main.add(this.eventail = paquet(Array.from({ length: nb }, (_, i) => {
       const a = (i - (nb - 1) / 2) * pas, p = new THREE.Vector3(0, CH / 2 - 0.009, 0).applyEuler(E.set(0, 0, -a)); p.z += (i - (nb - 1) / 2) * 0.0011;
       return new THREE.Matrix4().makeRotationZ(-a).setPosition(p);
     })));

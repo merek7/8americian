@@ -10,8 +10,8 @@ await new Promise((r) => setTimeout(r, 900));
 if (couleur) { await p.click(`[data-couleur=${couleur}]`); await new Promise((r) => setTimeout(r, 2400)); }
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const n of liste.split(',')) {
-  await p.evaluate((n) => { document.documentElement.style.scrollBehavior = 'auto'; const e = n === 'fin' ? document.querySelector('.fin') : isNaN(n) ? document.querySelector(`[data-plan=${n}]`) : document.querySelector(`[data-ville="${n}"]`); const r = e.getBoundingClientRect(); scrollTo(0, n === 'accueil' ? 0 : r.top + scrollY + Math.min(r.height, innerHeight * 1.2) / 2 - innerHeight / 2); }, n);
-  await attendre(1700); await p.screenshot({ path: `${dossier}/${taille}_${couleur ?? ''}${n}.png` });
+  await p.evaluate((n) => { document.documentElement.style.scrollBehavior = 'auto'; const e = n === 'fin' ? document.querySelector('.fin') : /^[.#]/.test(n) ? document.querySelector(n) : isNaN(n) ? document.querySelector(`[data-plan=${n}]`) : document.querySelector(`[data-ville="${n}"]`); const r = e.getBoundingClientRect(); scrollTo(0, n === 'accueil' ? 0 : r.top + scrollY + Math.min(r.height, innerHeight * 1.2) / 2 - innerHeight / 2); }, n);
+  await attendre(1700); await p.screenshot({ path: `${dossier}/${taille}_${couleur ?? ''}${n.replace(/^[.#]/, '')}.png` });
 }
 console.log(JSON.stringify(await p.evaluate(async () => { let n = 0; const t = performance.now(); await new Promise((f) => { const b = () => (++n < 60 ? requestAnimationFrame(b) : f()); b(); }); return { images_s: Math.round(60000 / (performance.now() - t)), ...window.__site?.etat() }; })));
 await nav.close();

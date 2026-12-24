@@ -57,7 +57,7 @@ const sansCartes = (c, v) => { const r = c.getX(v), b = c.getY(v); return !(r > 
 const doux = (t) => t * t * (3 - 2 * t);
 
 export class Table {
-  constructor() { this.scene = new THREE.Scene(); this.vols = []; this.tas = []; this.feux = []; this.gens = []; this.regard = new THREE.Vector3(0, 0.4, 2); }
+  constructor() { this.scene = new THREE.Scene(); this.vols = []; this.tas = []; this.feux = []; this.gens = []; this.regard = new THREE.Vector3(0, 0.4, 2); this.taille = 1; }
   async charger(pause) {
     const S = this.scene;
     const [decor, police, ...gens] = await Promise.all([lire('decor'), fetch('modeles/lettres.json').then((r) => r.json()), ...['rahima', 'ayite', 'efoua', 'kossi'].map(lire)]);
@@ -93,7 +93,7 @@ export class Table {
     this.titreHaut = new THREE.Group(); const huit = lettres(police, '8', 0.95), reste = lettres(police, 'Américain', 0.335);
     huit.position.y = 0.36; this.titreHaut.add(huit, reste); this.titreHaut.position.set(0, 1.05, -1.2);
     S.add(this.titreLarge, this.titreHaut);
-    S.add(paquet(Array.from({ length: 9 }, (_, i) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2, 0, (i % 5 - 2) * 0.012)).setPosition(-0.13, TAPIS + 0.004 + i * 0.0028, 0.05))));
+    this.pioche = paquet(Array.from({ length: 9 }, (_, i) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2, 0, (i % 5 - 2) * 0.012)).setPosition(0, 0.004 + i * 0.0028, 0))); this.pioche.position.set(-0.13, TAPIS, 0.05); S.add(this.pioche);
     // Le sens du jeu, au centre du tapis : ne se montre qu'à la règle du 10.
     this.sens = new THREE.Group(); const blanc = matiere('', { vertexColors: false, teinte: '#ffffff', glow: 0.8 });
     for (let i = 0; i < 3; i++) {
@@ -115,14 +115,18 @@ export class Table {
     this.feuCible = -1; this.jouer('5', 'carreau', true);
   }
   /** Pose une carte sur le tas ; `d` = qui la joue (-1 : la personne qui visite). */
-  jouer(valeur, enseigne, sec = false, d = -1) {
+  /** Des cartes plus grandes sur le tapis, pour qu'on les lise pendant la manche. */
+  grossir(k) { this.taille = k; this.pioche.scale.set(k, 1, k); this.pioche.position.x = -0.13 - (k - 1) * 0.02; this.tas.forEach((c) => c.scale.setScalar(k)); }
+  vider() { this.vols.forEach((v) => v.fini()); this.vols = []; this.tas.forEach((c) => this.scene.remove(c)); this.tas = []; }
+  jouer(valeur, enseigne, sec = false, d = -1, sous = false) {
     const c = carte(valeur, enseigne), n = this.tas.length;
     const but = new THREE.Vector3(0.09 + ((n * 37) % 7 - 3) * 0.0022, TAPIS + 0.004 + Math.min(n, 5) * 0.0022, 0.05 + ((n * 53) % 7 - 3) * 0.0022);
     const de = d < 0 ? new THREE.Vector3(0.5, 0.42, 1.25) : this.gens[d].objet.position.clone().add(new THREE.Vector3(0, 0.3, 0)).lerp(but, 0.3);
     const tour = (((n * 29) % 11) - 5) * 0.035;
-    this.scene.add(c); this.tas.push(c);
-    if (this.tas.length > 6) { const v = this.tas.shift(); this.scene.remove(v); this.tas.forEach((k, i) => { if (!k.userData.vole) k.position.y = TAPIS + 0.004 + i * 0.0022; }); but.y = TAPIS + 0.004 + 5 * 0.0022; }
-    if (sec) { c.position.copy(but); c.rotation.set(-Math.PI / 2, 0, tour); return Promise.resolve(); }
+    if (sous && n) { but.x += 0.030 * this.taille; but.z -= 0.012; but.y = TAPIS + 0.0032; }      // un Joker se glisse sous le tas
+    this.scene.add(c); if (sous && n) this.tas.splice(-1, 0, c); else this.tas.push(c);
+    if (this.tas.length > 6) { const v = this.tas.shift(); this.scene.remove(v); this.tas.forEach((k, i) => { if (!k.userData.vole) k.position.y = TAPIS + 0.004 + i * 0.0022; }); if (!sous) but.y = TAPIS + 0.004 + 5 * 0.0022; }
+    if (sec) { c.scale.setScalar(this.taille); c.position.copy(but); c.rotation.set(-Math.PI / 2, 0, tour); return Promise.resolve(); }
     c.userData.vole = true;
     return new Promise((fini) => this.vols.push({ c, de, but, tour, t: 0, fini }));
   }
@@ -134,7 +138,7 @@ export class Table {
     for (const v of this.vols) {
       v.t = Math.min(1, v.t + dt / 0.5); const k = doux(v.t);
       v.c.position.lerpVectors(v.de, v.but, k); v.c.position.y += Math.sin(k * Math.PI) * 0.16;
-      v.c.rotation.set(-0.35 - (Math.PI / 2 - 0.35) * k, 0, v.tour + (1 - k) * 1.1); v.c.scale.setScalar(1 + (1 - k) * 0.7);
+      v.c.rotation.set(-0.35 - (Math.PI / 2 - 0.35) * k, 0, v.tour + (1 - k) * 1.1); v.c.scale.setScalar(this.taille * (1 + (1 - k) * 0.7));
       if (v.t === 1) { v.c.userData.vole = false; v.fini(); }
     }
     this.vols = this.vols.filter((v) => v.t < 1);

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://8americaintg.5.75.167.174.sslip.io/sitemap.xml
