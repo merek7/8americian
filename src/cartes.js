@@ -15,13 +15,16 @@ export const CL = 0.063, CH = 0.09;
 const L = 504, H = 720;
 
 function toile(dessine) {
-  const c = document.createElement('canvas'); c.width = L; c.height = H; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = L * 0.7; c.height = H * 0.7; const x = c.getContext('2d'); x.scale(0.7, 0.7);
   x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 0, L, H, 34); x.fill(); dessine(x);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 function signe(x, e, cx, cy, t, couleur) { x.save(); x.translate(cx - t / 2, cy - t / 2); x.scale(t / 100, t / 100); x.fillStyle = couleur; x.fill(new Path2D(ENSEIGNES[e])); x.restore(); }
 
-export function face(valeur, e) {
+const faces = {};
+/** Chaque face n'est dessinée qu'une fois, puis gardée. */
+export const face = (valeur, e) => (faces[valeur + e] ??= dessinerFace(valeur, e));
+function dessinerFace(valeur, e) {
   const c = teinteDe(e);
   return toile((x) => {
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';

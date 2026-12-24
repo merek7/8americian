@@ -58,7 +58,7 @@ const doux = (t) => t * t * (3 - 2 * t);
 
 export class Table {
   constructor() { this.scene = new THREE.Scene(); this.vols = []; this.tas = []; this.feux = []; this.gens = []; this.regard = new THREE.Vector3(0, 0.4, 2); }
-  async charger() {
+  async charger(pause) {
     const S = this.scene;
     const [decor, police, ...gens] = await Promise.all([lire('decor'), fetch('modeles/lettres.json').then((r) => r.json()), ...['rahima', 'ayite', 'efoua', 'kossi'].map(lire)]);
     const piece = (nom) => decor.scene.getObjectByName('d_' + nom).clone(true);
@@ -77,16 +77,19 @@ export class Table {
     poser('cocotier_a', -2.95, -3.4, 200, 0.95); poser('cocotier_b', 3.3, -3.0, -20, 0.95); poser('cocotier_b', 5.2, -5.4, 140, 1.1);
     poser('coin_efoua', -3.5, -2.3, 32, 0.75, loin, 0.55); poser('etal_fruits', 3.45, -2.3, -30, 0.8, loin, 0.55);
     poser('taxi', 4.4, -3.9, 62, 0.85, loin, 0.6);
+    await pause();
     // Les quatre adversaires, sur leurs tabourets : mêmes places que dans le jeu.
     const R = 0.66 + 0.17;
-    gens.forEach((g, i) => {
+    for (const [i, g] of gens.entries()) {
       const a = rad(-66 + 44 * i), x = Math.sin(a) * R, z = -Math.cos(a) * R + 0.06;
       poser('tabouret_taille', x, z, 0, 1, pres, 1, 0, 0.30 / 0.17);
       const p = new Personne(g, ['rahima', 'ayite', 'efoua', 'kossi'][i], { cartes: [5, 4, 5, 3][i], pose: 'table' });
-      p.objet.position.set(x, 0.30, z); p.objet.rotation.y = Math.atan2(-x, 0.75 - z); S.add(p.objet); this.gens.push(p);
-    });
+      p.objet.position.set(x, 0.30, z); p.objet.rotation.y = Math.atan2(-x, 0.75 - z); S.add(p.objet); this.gens.push(p); await pause();
+    }
     S.add(fondre(loin, 'DECOR'), fondre(pres, ''), new THREE.Mesh(mergeGeometries(ombres), matiere('OMBRE_PORTEE')));
+    await pause();
     this.titreLarge = lettres(police, '8 Américain', 0.62); this.titreLarge.position.set(0, 0.80, -1.75);
+    await pause();
     this.titreHaut = new THREE.Group(); const huit = lettres(police, '8', 0.95), reste = lettres(police, 'Américain', 0.335);
     huit.position.y = 0.36; this.titreHaut.add(huit, reste); this.titreHaut.position.set(0, 1.05, -1.2);
     S.add(this.titreLarge, this.titreHaut);
@@ -144,7 +147,7 @@ export class Table {
 /** Le Togo en relief, du golfe à la frontière nord, avec la personne à battre dans chaque ville. */
 export class Route {
   constructor() { this.scene = new THREE.Scene(); this.gens = []; this.villes = ['lome', 'kpalime', 'atakpame', 'sokode', 'kara', 'dapaong']; }
-  async charger() {
+  async charger(pause) {
     const qui = ['efoua', 'kossi', 'napo', 'rahima', 'essowe', 'huitieme'];
     const [carteTogo, ...gens] = await Promise.all([lire('togo'), ...qui.map(lire)]);
     const o = carteTogo.scene; this.scene.add(o);
@@ -159,10 +162,10 @@ export class Route {
       if (n.startsWith('fait')) this.fait[+n.slice(5)] = m; if (n.startsWith('reste')) this.reste[+n.slice(6)] = m;
     });
     for (const [g, m] of poses) { this.scene.add(g); g.add(m); }
-    gens.forEach((g, i) => {
-      const p = new Personne(g, qui[i], { ombre: false }), v = TOGO.villes[this.villes[i]];
+    for (const [i, g] of gens.entries()) {
+      await pause(); const p = new Personne(g, qui[i], { ombre: false }), v = TOGO.villes[this.villes[i]];
       p.objet.position.set(v[0] + 0.02, v[1] + 0.02, v[2] - 0.05); p.objet.scale.setScalar(1.05); this.scene.add(p.objet); this.gens.push(p);
-    });
+    }
   }
   lieu(i) { return new THREE.Vector3(...TOGO.villes[this.villes[i]]); }
   avancer(dt, ici, cible) {

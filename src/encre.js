@@ -215,6 +215,7 @@ export class Planche {
     const g = this.rendu.getContext(), x = g.getExtension('WEBGL_debug_renderer_info');
     // Sans vraie carte graphique, une affiche fixe vaut mieux qu'une 3D à deux images par seconde.
     if (x && /swiftshader|llvmpipe|basic render/i.test(g.getParameter(x.UNMASKED_RENDERER_WEBGL))) throw new Error('rendu logiciel');
+    this.rendu.debug.checkShaderErrors = false;      // relire les journaux de compilation bloque la page
     this.rendu.outputColorSpace = THREE.LinearSRGBColorSpace; this.rendu.autoClear = false;
     // Couleur sur 8 bits, seule la distance a besoin de précision : quatre fois moins de mémoire à remuer.
     const cible = () => { const c = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 0, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); c.textures[1].type = THREE.HalfFloatType; return c; };
@@ -234,8 +235,28 @@ export class Planche {
     this.a.setSize(L, H); this.b.setSize(L, H); this.u.uTaille.value.set(L, H);
     this.u.uTrait.value = Math.max(1.2, Math.min(2.5, l / 620)) * dpr; U.uTrame.value = 7 * dpr;
   }
-  /** Prépare une scène avant qu'on la voie : sans cela, le premier affichage bloque la page. */
-  async preparer(scene, camera) { this.rendu.setRenderTarget(this.a); await this.rendu.compileAsync(scene, camera); this.rendu.render(scene, camera); this.rendu.setRenderTarget(null); }
+  /** Prépare une scène par petites tranches, derrière l'affiche : un programme de dessin par image, jamais tous d'un coup. */
+  async preparer(scene, camera) {
+    const R = this.rendu, attendre = () => new Promise((f) => requestAnimationFrame(f));
+    R.setRenderTarget(this.a); const table = R.compileAsync(scene, camera);
+    R.setRenderTarget(null); await Promise.all([table, R.compileAsync(this.plume, this.plat)]);
+    R.setRenderTarget(this.a); await R.compileAsync(this.ciel, this.plat);
+    const vus = new Map(), images = new Set();
+    scene.traverse((o) => {
+      if (!o.isMesh) return; const m = o.material, c = o.geometry.attributes.color;
+      const cle = Object.keys(m.defines ?? {}).join() + !!o.isSkinnedMesh + m.vertexColors + (c?.itemSize ?? 0); if (!vus.has(cle)) vus.set(cle, o);
+      if (m.uniforms?.uCarte.value) images.add(m.uniforms.uCarte.value);
+    });
+    for (const i of images) { R.initTexture(i); await attendre(); }
+    const cadre = camera.layers.mask; camera.layers.set(5);
+    for (const o of vus.values()) {
+      const [masque, coupe] = [o.layers.mask, o.frustumCulled]; o.layers.enable(5); o.frustumCulled = false;
+      R.setRenderTarget(this.a); R.render(scene, camera); R.setRenderTarget(null);
+      o.layers.mask = masque; o.frustumCulled = coupe; await attendre();
+    }
+    camera.layers.mask = cadre;
+    this.dessiner({ scene, camera, couleur: 'coeur' }, null, 1); await attendre();
+  }
   _une(cible, vue) {
     peindre(vue.couleur); vue.avant?.();
     this.rendu.setRenderTarget(cible); this.rendu.clear();

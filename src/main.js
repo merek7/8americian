@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { Planche, COULEURS } from './encre.js';
-import { ENSEIGNES } from './cartes.js';
+import { ENSEIGNES, face } from './cartes.js';
 import { Table, Route, TAPIS } from './scenes.js';
 
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
+const doigt = matchMedia('(pointer: coarse)').matches;
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const racine = document.documentElement;
 const NOMS = { pique: 'pique', coeur: 'cœur', carreau: 'carreau', trefle: 'trèfle' };
@@ -35,19 +36,21 @@ const PLANS = {
 };
 const etapes = $$('[data-plan]').map((el) => ({ el, nom: el.dataset.plan, ville: el.dataset.ville === undefined ? -1 : +el.dataset.ville }));
 
+// Les cartes que les règles vont poser : dessinées d'avance.
+const DISTRIBUEES = [['8', 'pique'], ['8', 'coeur'], ['8', 'trefle'], ['8', 'carreau'], ['9', 'carreau'], ['9', 'coeur'], ['2', 'pique'], ['7', 'trefle'], ['4', 'trefle'], ['10', 'trefle'], ['V', 'coeur'], ['6', 'coeur'], ['★', 'coeur']];
 const jeu = {}; let vuPlan = -1;
 function lancerFond() {
   const toile = $('#scene');
   const planche = new Planche(toile);
   const camT = new THREE.PerspectiveCamera(30, 1, 0.05, 80), camR = new THREE.PerspectiveCamera(30, 1, 0.05, 80);
   const table = new Table(), route = new Route();
-  let L = 1, H = 1, haut = false, budget = matchMedia('(pointer: coarse)').matches ? 0.75e6 : 1.7e6, pret = false, routePrete = false, encours = null, bouge = 0;
+  let L = 1, H = 1, haut = false, budget = doigt ? 0.75e6 : 1.7e6, pret = false, routePrete = false, encours = null, bouge = 0;
 
   const tailler = () => {
     L = innerWidth; H = toile.clientHeight || innerHeight; haut = L / H < 0.85;
     planche.tailler(L, H, Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(budget / (L * H))));
     for (const c of [camT, camR]) { c.aspect = L / H; c.updateProjectionMatrix(); }
-    if (pret) { table.titreLarge.visible = !haut; table.titreHaut.visible = haut; }
+    if (table.titreLarge) { table.titreLarge.visible = !haut; table.titreHaut.visible = haut; }
   };
   const viser = (cam, p) => {
     const t = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), d = Math.max(p.h / t, p.l / (t * cam.aspect));
@@ -109,11 +112,11 @@ function lancerFond() {
   const marche = (t) => {
     requestAnimationFrame(marche);
     if (!pret || document.hidden) { avant = t; return; }
-    // Plein régime quand on défile ou qu'une carte vole ; sinon trente images par seconde suffisent à des gens assis.
+    // Sur téléphone, trente images par seconde suffisent à des gens assis ; plein régime dès qu'on défile ou qu'une carte vole.
     if (scrollY !== hauteur) { hauteur = scrollY; bouge = t; }
     const vif = t - bouge < 500 || table.vols.length > 0 || !!encours;
-    if ((!vif && t - avant < 31) || finie.getBoundingClientRect().top < 0) return;
-    const dt = Math.min(0.05, (t - avant) / 1000); somme += Math.min(t - avant, 120) / (vif ? 26 : 50); avant = t;
+    if (t - avant < (vif || !doigt ? 12 : 31) || finie.getBoundingClientRect().top < 0) return;
+    const dt = Math.min(0.05, (t - avant) / 1000); somme += Math.min(t - avant, 120) / (vif || !doigt ? 20.5 : 50); avant = t;
     // Sur une machine lente, on dessine moins de points plutôt que moins d'images.
     if (++images === 24) { if (somme > 24 && budget > 0.35e6) { budget *= 0.7; tailler(); } images = somme = 0; }
     const milieu = scrollY + innerHeight / 2;
@@ -150,9 +153,18 @@ function lancerFond() {
   const mesurer = () => { for (const e of etapes) { const r = e.el.getBoundingClientRect(); e.c = r.top + scrollY + Math.min(r.height, innerHeight * 1.2) / 2; } if (etapes[0]) etapes[0].c = innerHeight / 2; };
   const tout = () => { tailler(); mesurer(); };
   new ResizeObserver(mesurer).observe(document.body); addEventListener('resize', tout);
-  document.fonts.load('40px "Dela Gothic One"', '8').then(() => table.charger()).then(async () => {
-    tailler(); await planche.preparer(table.scene, camT); pret = true; tout(); racine.classList.add('vivant');
-    await route.charger(); await planche.preparer(route.scene, camR); routePrete = true;
+  // Tout se prépare derrière l'affiche ; la 3D ne se montre qu'une fois prête, en fondu.
+  const pause = (ms = 0) => new Promise((f) => setTimeout(f, ms));
+  const preparerRoute = async () => {
+    await route.charger(pause); viser(camR, planDe(etapes.find((e) => e.ville === 0))); await planche.preparer(route.scene, camR); routePrete = true;
+  };
+  document.fonts.load('40px "Dela Gothic One"', '8').then(() => table.charger(pause)).then(async () => {
+    table.titreLarge.visible = table.titreHaut.visible = true; tout(); viser(camT, planDe(etapes[0]));
+    for (const [v, e] of DISTRIBUEES) { face(v, e); await pause(); }
+    table.avancer(0, camT.position); await planche.preparer(table.scene, camT);
+    const suite = preparerRoute(); suite.catch(console.error);
+    await Promise.race([suite, pause(1800)]);
+    pret = true; tout(); racine.classList.add('vivant');
   }).catch((e) => { console.error(e); racine.classList.add('sans-3d'); });
   requestAnimationFrame(marche);
   window.__site = { table, route, camT, camR, etat: () => ({ pret, routePrete, points: Math.round(planche.a.width * planche.a.height / 1e4) / 100, vuPlan, appels: planche.rendu.info.render }) };
