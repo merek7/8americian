@@ -8,10 +8,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Supprime le contenu par défaut et copie le site
 RUN rm -rf /usr/share/nginx/html/*
-COPY index.html /usr/share/nginx/html/
+# dist/ est fabriqué sur le poste par « npm run build »
+COPY dist /usr/share/nginx/html/
 COPY DEPLOY_VPS.html /usr/share/nginx/html/
 COPY style.css /usr/share/nginx/html/
-COPY script.js /usr/share/nginx/html/
 COPY assets /usr/share/nginx/html/assets
 COPY downloads /usr/share/nginx/html/downloads
 

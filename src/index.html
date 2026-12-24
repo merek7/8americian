@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" data-couleur="carreau">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8 Américain — Version Togolaise</title>
+<meta name="description" content="Le 8 Américain comme on le joue au Togo, en 3D. Seul, entre amis ou en ligne, sur Windows et Android. Téléchargement gratuit.">
+<meta name="theme-color" content="#ffc11f">
+<meta property="og:title" content="8 Américain — Version Togolaise">
+<meta property="og:description" content="Le 8 Américain comme on le joue au Togo, en 3D. Windows et Android.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://ak4soggoww0soko8gscoos4w.5.75.167.174.sslip.io/images/partage.jpg">
+<link rel="icon" href="images/icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="%CSS%">
+</head>
+<body>
+<a class="saut" href="#jeu">Aller au téléchargement</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="barre">
+  <a class="marque" href="#accueil" aria-label="8 Américain, haut de page"><span>8</span></a>
+  <nav aria-label="Sections">
+    <a href="#regles">Les règles</a>
+    <a href="#route">La Route du 8</a>
+    <a class="fort" href="#jeu">Télécharger</a>
+  </nav>
+</header>
+
+<main>
+<section class="accueil" id="accueil" data-plan="accueil">
+  <h1>8 Américain <small>Version Togolaise</small></h1>
+  <div class="bas">
+    <div class="phrase">
+      <strong>Version Togolaise</strong>
+      <p>Le jeu de cartes de chez nous, avec nos règles et nos villes. Gratuit sur Windows et Android.</p>
+      <a class="bouton" href="#jeu">Télécharger le jeu</a>
+    </div>
+    <div class="main-huit" role="group" aria-label="Pose un 8 et choisis la couleur">
+      <p>Pose un 8, choisis la couleur</p>
+      <div class="eventail">
+        <button type="button" data-couleur="pique" aria-label="8 de pique" aria-pressed="false"><b>8</b><i data-signe="pique"></i></button>
+        <button type="button" data-couleur="coeur" class="rouge" aria-label="8 de cœur" aria-pressed="false"><b>8</b><i data-signe="coeur"></i></button>
+        <button type="button" data-couleur="trefle" aria-label="8 de trèfle" aria-pressed="false"><b>8</b><i data-signe="trefle"></i></button>
+        <button type="button" data-couleur="carreau" class="rouge" aria-label="8 de carreau" aria-pressed="true"><b>8</b><i data-signe="carreau"></i></button>
+      </div>
+      <span id="annonce" class="cache" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+
+<section class="regles" id="regles" aria-label="Les règles">
+  <article data-plan="base"><div class="carte rouge"><b class="coin">9<i data-signe="coeur"></i></b>
+    <h2>Même enseigne ou même valeur</h2>
+    <p>Un 9 de carreau appelle un carreau, ou un autre 9. Si rien ne passe, tu pioches. La première personne sans carte gagne la manche.</p></div></article>
+  <article data-plan="huit"><div class="carte"><b class="coin">8<i data-signe="pique"></i></b>
+    <h2>Le 8 choisit la couleur</h2>
+    <p>Il se pose sur n’importe quelle carte, et tu décides de l’enseigne à suivre. Ne le garde pas trop longtemps : il compte 32 points contre toi, 64 pour le 8 de pique.</p></div></article>
+  <article data-plan="feu"><div class="carte"><b class="coin">2<i data-signe="pique"></i></b>
+    <h2>L’As et le 2 mettent le feu</h2>
+    <p>L’As fait piocher une carte. Le 2 en fait piocher deux, puis une à la personne d’après. Le 2 de pique : quatre, deux, puis une. Pour éteindre, pose la même valeur ou un 8. Les piques résistent mieux.</p></div></article>
+  <article data-plan="sept"><div class="carte"><b class="coin">7<i data-signe="trefle"></i></b>
+    <h2>Le 7 te fait rejouer</h2>
+    <p>Tu poses une deuxième carte aussitôt. Attention, on ne finit jamais une manche sur un 7.</p></div></article>
+  <article data-plan="dix"><div class="carte"><b class="coin">10<i data-signe="trefle"></i></b>
+    <h2>Le 10 retourne la table</h2>
+    <p>Le jeu repart dans l’autre sens. La carte que tu préparais pour ta gauche ira à ta droite.</p></div></article>
+  <article data-plan="valet"><div class="carte rouge"><b class="coin">V<i data-signe="coeur"></i></b>
+    <h2>Le Valet saute quelqu’un</h2>
+    <p>La personne suivante passe son tour. Le Valet de pique en saute deux.</p></div></article>
+  <article data-plan="joker"><div class="carte rouge"><b class="coin">★</b>
+    <h2>Le Joker refile le feu</h2>
+    <p>Une sanction te tombe dessus ? Pose un Joker, elle passe à la personne suivante, intacte.</p></div></article>
+  <article data-plan="annonce"><div class="carte rouge"><b class="coin">1<i data-signe="carreau"></i></b>
+    <h2>Dis « Carte ! »</h2>
+    <p>Annonce-le avant de poser ton avant-dernière carte. Si tu oublies, c’est quatre cartes de plus.</p></div></article>
+</section>
+
+<section class="route" id="route" aria-label="La Route du 8">
+  <article data-plan="ville" data-ville="0"><div class="carte"><h2>La Route du 8 part de Lomé</h2>
+    <p>Six villes du sud au nord, dix-huit adversaires. Au Grand Marché, Da Efoua règne sur les tables : dix secondes par tour, pas une de plus.</p></div></article>
+  <article data-plan="ville" data-ville="1"><div class="carte"><h2>Kpalimé</h2>
+    <p>Dans les plantations, Frère Kossi se souvient de chaque carte. On joue long : six manches, et le meilleur total gagne.</p></div></article>
+  <article data-plan="ville" data-ville="2"><div class="carte"><h2>Atakpamé</h2>
+    <p>À la gare routière, Chauffeur Napo n’attend personne. Dix secondes par tour, le car va partir.</p></div></article>
+  <article data-plan="ville" data-ville="3"><div class="carte"><h2>Sokodé</h2>
+    <p>La nuit du marché se joue à la lampe. Tante Rahima ne te laisse que quatre cartes en main.</p></div></article>
+  <article data-plan="ville" data-ville="4"><div class="carte"><h2>Kara</h2>
+    <p>Pendant la fête d’Evala, Essowè joue comme on lutte : jusqu’au bout, en 50 points.</p></div></article>
+  <article data-plan="ville" data-ville="5"><div class="carte"><h2>Dapaong</h2>
+    <p>Tout au nord, quelqu’un attend à la frontière. On l’appelle Le Huitième, et personne ne le décrit pareil.</p></div></article>
+</section>
+
+<section class="ensemble" aria-label="Jouer ensemble">
+  <article data-plan="ensemble"><div class="carte"><h2>Une table, jusqu’à huit</h2>
+    <p>Joue contre l’ordinateur, ou retrouve tes amis en réseau et en ligne. En ville, tu croises les autres joueurs : regarde leur partie, encourage-les, ou défie-les.</p>
+    <p>Et pour savoir qui est vraiment le plus fort, il y a la Coupe du 8.</p></div></article>
+</section>
+
+<section class="jeu" id="jeu" data-plan="jeu">
+  <h2>Prends une carte</h2>
+  <div class="deux">
+    <a class="carte rouge" href="https://github.com/merek7/8americian/releases/latest/download/8American.exe"><b class="coin">W<i data-signe="carreau"></i></b><strong>Windows</strong><span>Télécharger, 212 Mo</span></a>
+    <a class="carte" href="https://github.com/merek7/8americian/releases/latest/download/8American.apk"><b class="coin">A<i data-signe="trefle"></i></b><strong>Android</strong><span>Télécharger, 132 Mo</span></a>
+  </div>
+</section>
+</main>
+
+<div class="fin">
+  <section aria-labelledby="t-q">
+    <h2 id="t-q">Avant d’installer</h2>
+    <details><summary>Windows affiche un avertissement</summary><p>Le jeu n’est pas encore signé, donc Windows prévient. Clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
+    <details><summary>Installer le jeu sur Android</summary><p>Ouvre le fichier téléchargé. Android demande d’autoriser l’installation depuis ton navigateur : accepte, puis reviens en arrière. Il faut un téléphone 64 bits.</p></details>
+    <details><summary>Jouer sans connexion</summary><p>La Route du 8, les parties contre l’ordinateur et le tutoriel marchent sans Internet. Il en faut pour jouer en ligne et écouter la radio.</p></details>
+    <details><summary>Recevoir les nouveautés</summary><p>Quand une version sort, le jeu te prévient et propose de l’installer. Tu gardes ta progression.</p></details>
+  </section>
+  <footer>
+    <p>8 Américain — Version Togolaise, version 3.4. Une question ? <a href="mailto:kmerek7@protonmail.com">kmerek7@protonmail.com</a></p>
+    <p>Carte et routes : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Polices Dela Gothic One et Andika, licence OFL.</p>
+  </footer>
+</div>
+<script type="module" src="%JS%"></script>
+</body>
+</html>
