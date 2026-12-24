@@ -57,11 +57,11 @@ export function lancerFond({ decor, brancher, placer, basse, sans3d }) {
   const planDe = (e) => {
     if (e.ville >= 0) {
       const v = route.lieu(e.ville), g = e.ville % 2 ? 1 : -1;
-      return haut ? plan(v.x + 0.18, v.y + 0.36, v.z, 10 * g, 20, 1.5, 1.7, 0, -0.17) : plan(v.x, v.y + 0.40, v.z, 16 * g, 19, 2.6, 1.45, 0.17 * -g, 0);
+      return haut ? plan(v.x + 0.18, v.y + 0.36, v.z, 10 * g, 20, 1.5, 1.7, 0, -0.17) : plan(v.x, v.y + 0.40, v.z, 16 * g, 19, 2.6, 1.45, 0.18 * -g, 0);
     }
     const [p, m] = PLANS[e.nom];
     if (!haut) return p;
-    if (e.nom === 'accueil') { const h = Math.min(0.12, 66 / H), r = Math.max(0.2, phrase - h); return plan(0, 0.90, -0.3, 0, 12, 1.98, 1.86 / r, 0, h + r / 2 - 0.5); }      // entre le menu et la carte blanche
+    if (e.nom === 'accueil') { const h = Math.min(0.16, ($('.barre').offsetHeight + 4) / H), r = Math.max(0.2, phrase - h); return plan(0, 0.90, -0.3, 0, 12, 1.98, 1.86 / r, 0, h + r / 2 - 0.5); }      // entre le menu et la carte blanche
     if (m) return m;
     return { ...p, l: p.l * 0.62, h: p.h * 1.5, ox: 0, oy: -0.2 };
   };

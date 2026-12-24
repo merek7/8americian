@@ -31,7 +31,8 @@ for (const f of ['index.html', '404.html', 'mentions.html']) {
   writeFileSync('dist/' + f, page);
 }
 const lire = (f) => readFileSync(f, 'utf8').replaceAll('\r\n', '\n').trim();
-writeFileSync('dist/licences.txt', [['three.js', 'node_modules/three/LICENSE'], ['meshoptimizer', 'node_modules/meshoptimizer/LICENSE.md'], ['Dela Gothic One', 'public/polices/OFL-dela-gothic-one.txt'], ['Andika', 'public/polices/OFL-andika.txt']].map(([n, f]) => `== ${n} ==\n\n${lire(f)}\n`).join('\n\n'));
+const textes = [['three.js', 'node_modules/three/LICENSE'], ['meshoptimizer', 'node_modules/meshoptimizer/LICENSE.md'], ['Dela Gothic One', 'public/polices/OFL-dela-gothic-one.txt'], ['Andika', 'public/polices/OFL-andika.txt']].map(([n, f]) => `== ${n} ==\n\n${lire(f)}\n`).join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+writeFileSync('dist/licences.html', `<!doctype html><html lang="fr" data-couleur="pique"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Licences, 8 Américain</title><link rel="stylesheet" href="${valeurs.CSS}"></head><body class="perdue"><main class="carte"><h1>Licences</h1><pre>${textes}</pre><a class="bouton" href="./">Revenir à la table</a></main></body></html>`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url></urlset>\n`);
 

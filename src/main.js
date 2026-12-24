@@ -17,4 +17,8 @@ const decor = {};
 for (const b of $$('.main-huit button')) b.addEventListener('click', () => (decor.demander ?? peindrePage)(b.dataset.couleur));
 lancer();
 const sans3d = (e) => { console.warn('3D indisponible', e); racine.classList.add('sans-3d'); };
-import(new URL($('#fond').href)).then((f) => f.lancerFond({ decor, brancher, placer, basse, sans3d })).catch(sans3d);
+// « Voici pourquoi » ouvre l'explication, au lieu de mener à une ligne fermée.
+addEventListener('click', (e) => { if (e.target.closest('a[href="#avertissement"]')) $('#avertissement').open = true; });
+// Qui économise ses données garde l'image fixe : la manche marche pareil, un mégaoctet de moins.
+if (navigator.connection?.saveData) sans3d('économiseur de données');
+else import(new URL($('#fond').href)).then((f) => f.lancerFond({ decor, brancher, placer, basse, sans3d })).catch(sans3d);

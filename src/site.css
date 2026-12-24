@@ -8,7 +8,7 @@
 :root[data-couleur=pique] { --ciel: #2c35a0; --sol: #20267d; --texte: #fff; }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; background: var(--ciel); -webkit-text-size-adjust: 100%; }
+html { overflow-x: clip; scroll-behavior: smooth; background: var(--ciel); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.125rem/1.55 Andika, system-ui, sans-serif; color: #000; overflow-x: clip; }
 h1, h2, h3, strong { font-family: var(--titre); font-weight: 400; line-height: 1.08; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -81,8 +81,8 @@ article .carte { width: min(26.5rem, 100%); padding: 26px 30px 34px; }
 .coin i { width: .62em; }
 article h3 { font-size: clamp(1.7rem, 2.3vw, 2.15rem); margin-bottom: 14px; }
 article p + p { margin-top: 12px; }
-.route article:nth-child(even), .ensemble article { justify-content: flex-end; }
-.route article:nth-child(odd) { justify-content: flex-start; }
+.route article:nth-of-type(even), .ensemble article { justify-content: flex-end; }
+.route article:nth-of-type(odd) { justify-content: flex-start; }
 
 /* Les vraies images du jeu. */
 .vrai { position: relative; z-index: 1; background: #fff; border-block: var(--trait); padding: clamp(48px, 9vh, 100px) var(--marge); }
@@ -116,7 +116,7 @@ article p + p { margin-top: 12px; }
 .memo table { border-collapse: collapse; width: 100%; } .memo :is(th, td) { text-align: left; padding: 9px 14px 9px 0; border-bottom: 2px solid #000; vertical-align: top; }
 .memo :is(th, td):last-child { text-align: right; padding-right: 0; } .memo tbody th { white-space: nowrap; }
 .fin code { font: 1rem/1.4 Consolas, monospace; overflow-wrap: anywhere; }
-.fin details { grid-column: 2; border-bottom: 2px solid #000; }
+.fin details { scroll-margin-top: 90px; grid-column: 2; border-bottom: 2px solid #000; }
 .fin summary { cursor: pointer; font-weight: 700; font-size: 1.25rem; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
 .fin summary::-webkit-details-marker { display: none; }
 .fin summary::after { content: ""; flex: none; width: 13px; height: 18px; margin: 7px 6px 0; background: var(--rouge); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: transform .2s; }
@@ -157,7 +157,7 @@ html:not(.vivant) .tetes { position: absolute; inset: 84px 0 auto; display: flex
 .bilan h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); margin-bottom: 14px; } .bilan ol { list-style: none; padding: 0; margin-bottom: 14px; } .bilan li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 2px solid #000; } .bilan .moi { font-weight: 700; color: var(--rouge); }
 .bilan div { display: flex; flex-wrap: wrap; gap: 0 10px; } .bilan .bouton { border: 0; font: 1.0625rem/1 var(--titre); } .bilan .rejouer { color: #fff; }
 
-.perdue { min-height: 100vh; display: grid; place-items: center; padding: 20px; } .perdue main { width: min(34rem, 100%); padding: 26px 30px 34px; } .perdue h1 { font-size: 2rem; margin-bottom: 12px; } .perdue h2 { font-size: 1.25rem; margin: 24px 0 8px; } .perdue p + p { margin-top: 8px; } .perdue .bouton { color: #fff; }
+.perdue { min-height: 100vh; display: grid; place-items: center; padding: 20px; } .perdue main { width: min(34rem, 100%); padding: 26px 30px 34px; } .perdue h1 { font-size: 2rem; margin-bottom: 12px; } .perdue pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .875rem/1.5 Andika, sans-serif; } .perdue h2 { font-size: 1.25rem; margin: 24px 0 8px; } .perdue p + p { margin-top: 8px; } .perdue .bouton { color: #fff; }
 
 @media (max-aspect-ratio: 85/100) { .sans-3d .affiche { background-image: url("images/affiche-haute.webp"); } }
 @media (max-width: 760px), (max-aspect-ratio: 85/100) {
@@ -182,7 +182,7 @@ html:not(.vivant) .tetes { position: absolute; inset: 84px 0 auto; display: flex
   .fin section { display: block; } .fin h2 { margin-bottom: 20px; }
 }
 /* Écran bas (téléphone couché, fort zoom) : rien ne reste collé par-dessus le texte. */
-@media (max-height: 480px) { .barre { position: absolute; } .fil { display: none; } .vivant .phrase p:not(.boutons) { display: none; } .phrase .bouton { margin-top: 6px; } }
+@media (max-height: 480px) { .accueil { padding-top: 92px; } .vivant .phrase h1 span { position: static; width: auto; height: auto; clip-path: none; } .vivant .phrase small { font-size: .7em; } .barre { position: absolute; } .fil { display: none; } .vivant .phrase p:not(.boutons) { display: none; } .phrase .bouton { margin-top: 6px; } }
 /* Téléphone couché : la carte à suivre et le message à gauche, la main au milieu, les boutons à droite. */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .bord { display: grid; grid-template-columns: 58px minmax(96px, 150px) minmax(0, 1fr) 116px; grid-template-rows: 1fr auto; align-items: end; gap: 8px 14px; padding: 0 14px 12px; } .consigne { display: contents; }
