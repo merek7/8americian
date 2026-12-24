@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr" data-couleur="carreau">
+<html lang="fr" data-couleur="coeur">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>8 Américain — Version Togolaise</title>
 <meta name="description" content="Le 8 Américain comme on le joue au Togo, en 3D. Seul, entre amis ou en ligne, sur Windows et Android. Téléchargement gratuit.">
-<meta name="theme-color" content="#ffc11f">
+<meta name="theme-color" content="#9fd3e3">
 <meta property="og:title" content="8 Américain — Version Togolaise">
 <meta property="og:description" content="Le 8 Américain comme on le joue au Togo, en 3D. Windows et Android.">
 <meta property="og:type" content="website">
@@ -14,9 +14,18 @@
 <link rel="icon" href="images/icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="%CSS%">
+<link rel="preload" href="images/affiche.webp" as="image" media="(min-aspect-ratio: 85/100)">
+<link rel="preload" href="images/affiche-haute.webp" as="image" media="(max-aspect-ratio: 85/100)">
+<link rel="preload" href="modeles/decor.glb" as="fetch" crossorigin>
+<link rel="preload" href="modeles/rahima.glb" as="fetch" crossorigin>
+<link rel="preload" href="modeles/ayite.glb" as="fetch" crossorigin>
+<link rel="preload" href="modeles/efoua.glb" as="fetch" crossorigin>
+<link rel="preload" href="modeles/kossi.glb" as="fetch" crossorigin>
+<link rel="preload" href="modeles/lettres.json" as="fetch" crossorigin>
 </head>
 <body>
 <a class="saut" href="#jeu">Aller au téléchargement</a>
+<div class="affiche" aria-hidden="true"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="barre">
@@ -41,9 +50,9 @@
       <p>Pose un 8, choisis la couleur</p>
       <div class="eventail">
         <button type="button" data-couleur="pique" aria-label="8 de pique" aria-pressed="false"><b>8</b><i data-signe="pique"></i></button>
-        <button type="button" data-couleur="coeur" class="rouge" aria-label="8 de cœur" aria-pressed="false"><b>8</b><i data-signe="coeur"></i></button>
+        <button type="button" data-couleur="coeur" class="rouge" aria-label="8 de cœur" aria-pressed="true"><b>8</b><i data-signe="coeur"></i></button>
         <button type="button" data-couleur="trefle" aria-label="8 de trèfle" aria-pressed="false"><b>8</b><i data-signe="trefle"></i></button>
-        <button type="button" data-couleur="carreau" class="rouge" aria-label="8 de carreau" aria-pressed="true"><b>8</b><i data-signe="carreau"></i></button>
+        <button type="button" data-couleur="carreau" class="rouge" aria-label="8 de carreau" aria-pressed="false"><b>8</b><i data-signe="carreau"></i></button>
       </div>
       <span id="annonce" class="cache" aria-live="polite"></span>
     </div>

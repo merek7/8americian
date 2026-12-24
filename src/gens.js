@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { matiere } from './encre.js';
-import { carte, CH } from './cartes.js';
+import { paquet, CH } from './cartes.js';
 import CHAMPIONS from './brut/champions.json';
 
 // Reprises de game/core/visage.gd : sourcils (hauteur, pente), yeux, sourire, moue, bouche ouverte.
@@ -43,12 +43,10 @@ export class Personne {
   _cartes(nb) {
     const main = this.os.cartes_g; if (!main) return;
     const pas = THREE.MathUtils.degToRad(Math.min(11, 74 / Math.max(nb - 1, 1)));
-    for (let i = 0; i < nb; i++) {
-      const c = carte(null), a = (i - (nb - 1) / 2) * pas;
-      c.rotation.z = -a;
-      c.position.set(0, CH / 2 - 0.009, 0).applyEuler(E.set(0, 0, -a)); c.position.z += (i - (nb - 1) / 2) * 0.0011;
-      main.add(c);
-    }
+    main.add(paquet(Array.from({ length: nb }, (_, i) => {
+      const a = (i - (nb - 1) / 2) * pas, p = new THREE.Vector3(0, CH / 2 - 0.009, 0).applyEuler(E.set(0, 0, -a)); p.z += (i - (nb - 1) / 2) * 0.0011;
+      return new THREE.Matrix4().makeRotationZ(-a).setPosition(p);
+    })));
   }
   geste(nom, humeur, duree = 2.2) {
     const g = this.gestes[nom];

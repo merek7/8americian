@@ -10,7 +10,7 @@ const NOMS = { pique: 'pique', coeur: 'cœur', carreau: 'carreau', trefle: 'trè
 
 for (const e of $$('[data-signe]')) e.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="${ENSEIGNES[e.dataset.signe]}"/></svg>` + e.innerHTML;
 
-let couleur = 'carreau';
+let couleur = 'coeur';
 function peindrePage(nom) {
   racine.dataset.couleur = nom;
   $('meta[name=theme-color]').content = COULEURS[nom].ciel;
@@ -41,11 +41,11 @@ function lancerFond() {
   const planche = new Planche(toile);
   const camT = new THREE.PerspectiveCamera(30, 1, 0.05, 80), camR = new THREE.PerspectiveCamera(30, 1, 0.05, 80);
   const table = new Table(), route = new Route();
-  let L = 1, H = 1, haut = false, dpr = 1, pret = false, routePrete = false, encours = null, lent = 0;
+  let L = 1, H = 1, haut = false, budget = matchMedia('(pointer: coarse)').matches ? 0.75e6 : 1.7e6, pret = false, routePrete = false, encours = null, bouge = 0;
 
   const tailler = () => {
     L = innerWidth; H = toile.clientHeight || innerHeight; haut = L / H < 0.85;
-    planche.tailler(L, H, dpr);
+    planche.tailler(L, H, Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(budget / (L * H))));
     for (const c of [camT, camR]) { c.aspect = L / H; c.updateProjectionMatrix(); }
     if (pret) { table.titreLarge.visible = !haut; table.titreHaut.visible = haut; }
   };
@@ -105,13 +105,17 @@ function lancerFond() {
   const souris = new THREE.Vector2(0, 0), rayon = new THREE.Raycaster();
   addEventListener('pointermove', (e) => souris.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), { passive: true });
 
-  let lisse = null, avant = performance.now(), images = 0, somme = 0;
+  let lisse = null, avant = performance.now(), images = 0, somme = 0, hauteur = -1; const finie = $('.fin');
   const marche = (t) => {
     requestAnimationFrame(marche);
-    const dt = Math.min(0.05, (t - avant) / 1000); somme += t - avant; avant = t;
-    if (!pret || document.hidden) { somme = images = 0; return; }
+    if (!pret || document.hidden) { avant = t; return; }
+    // Plein régime quand on défile ou qu'une carte vole ; sinon trente images par seconde suffisent à des gens assis.
+    if (scrollY !== hauteur) { hauteur = scrollY; bouge = t; }
+    const vif = t - bouge < 500 || table.vols.length > 0 || !!encours;
+    if ((!vif && t - avant < 31) || finie.getBoundingClientRect().top < 0) return;
+    const dt = Math.min(0.05, (t - avant) / 1000); somme += Math.min(t - avant, 120) / (vif ? 26 : 50); avant = t;
     // Sur une machine lente, on dessine moins de points plutôt que moins d'images.
-    if (++images === 40) { const m = somme / images; images = somme = 0; if (m > 24 && dpr > 0.7 && ++lent > 1) { dpr *= 0.82; lent = 0; tailler(); } }
+    if (++images === 24) { if (somme > 24 && budget > 0.35e6) { budget *= 0.7; tailler(); } images = somme = 0; }
     const milieu = scrollY + innerHeight / 2;
     let i = 0; while (i < etapes.length - 1 && etapes[i + 1].c <= milieu) i++;
     const a = etapes[i], b = etapes[i + 1];
@@ -144,15 +148,14 @@ function lancerFond() {
     lisse = true;
   };
   const mesurer = () => { for (const e of etapes) { const r = e.el.getBoundingClientRect(); e.c = r.top + scrollY + Math.min(r.height, innerHeight * 1.2) / 2; } if (etapes[0]) etapes[0].c = innerHeight / 2; };
-  dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.6 : 1.5);
   const tout = () => { tailler(); mesurer(); };
   new ResizeObserver(mesurer).observe(document.body); addEventListener('resize', tout);
   document.fonts.load('40px "Dela Gothic One"', '8').then(() => table.charger()).then(async () => {
-    pret = true; tout(); racine.classList.add('vivant');
-    await route.charger(); routePrete = true;
+    tailler(); await planche.preparer(table.scene, camT); pret = true; tout(); racine.classList.add('vivant');
+    await route.charger(); await planche.preparer(route.scene, camR); routePrete = true;
   }).catch((e) => { console.error(e); racine.classList.add('sans-3d'); });
   requestAnimationFrame(marche);
-  window.__site = { table, route, camT, camR, etat: () => ({ pret, routePrete, dpr, vuPlan, appels: planche.rendu.info.render }) };
+  window.__site = { table, route, camT, camR, etat: () => ({ pret, routePrete, points: Math.round(planche.a.width * planche.a.height / 1e4) / 100, vuPlan, appels: planche.rendu.info.render }) };
 }
 
 for (const b of $$('.main-huit button')) b.addEventListener('click', () => (jeu.pret?.() ? jeu.demander(b.dataset.couleur) : (couleur = b.dataset.couleur, peindrePage(couleur))));

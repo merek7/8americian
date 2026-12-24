@@ -2,9 +2,9 @@
 @font-face { font-family: Andika; src: url("polices/andika-400.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: Andika; font-weight: 700; src: url("polices/andika-700.woff2") format("woff2"); font-display: swap; }
 
-:root { --ciel: #ffc11f; --sol: #f0912b; --texte: #000; --rouge: #d5232b; --titre: "Dela Gothic One", Impact, sans-serif; --marge: clamp(20px, 4.4vw, 72px); --trait: 3px solid #000; }
-:root[data-couleur=coeur] { --ciel: #ff6a55; --sol: #d8403c; }
-:root[data-couleur=trefle] { --ciel: #8fd9a3; --sol: #37a06c; }
+:root { --ciel: #9fd3e3; --sol: #c25f48; --texte: #000; --rouge: #d5232b; --titre: "Dela Gothic One", Impact, sans-serif; --marge: clamp(20px, 4.4vw, 72px); --trait: 3px solid #000; }
+:root[data-couleur=carreau] { --ciel: #f6a99a; --sol: #7a4b86; }
+:root[data-couleur=trefle] { --ciel: #d3ecdf; --sol: #4a9a68; }
 :root[data-couleur=pique] { --ciel: #2c35a0; --sol: #20267d; --texte: #fff; }
 
 * { box-sizing: border-box; margin: 0; }
@@ -21,27 +21,26 @@ svg { display: block; width: 100%; }
 
 #scene { position: fixed; inset: 0; width: 100%; height: 100lvh; opacity: 0; }
 .vivant #scene { opacity: 1; }
-.sans-3d #scene { display: none; }
-.sans-3d body { background: var(--ciel) url("images/table.webp") center / cover fixed; }
+.affiche { position: fixed; inset: 0; height: 100lvh; background: url("images/affiche.webp") center / cover; }
+.sans-3d #scene, .vivant .affiche { display: none; }
 
 main { position: relative; z-index: 1; }
 .barre { position: fixed; z-index: 5; inset: 0 0 auto; padding: 16px var(--marge); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .barre a { pointer-events: auto; text-decoration: none; }
 .marque { width: 46px; height: 62px; background: #fff; border: var(--trait); border-radius: 7px; display: grid; place-items: center; font: 34px/1 var(--titre); color: var(--rouge); transform: rotate(-5deg); }
-.barre nav { display: flex; gap: 6px; }
-.barre nav a { background: #fff; padding: 9px 16px; border: var(--trait); border-radius: 7px; font-weight: 700; font-size: 1rem; line-height: 1.4; }
-.barre nav a:hover, .barre nav .fort { background: #000; color: #fff; }
-.barre nav .fort:hover { background: var(--rouge); }
+.barre nav { display: flex; align-items: stretch; background: #fff; border-radius: 9px; overflow: hidden; }
+.barre nav a { padding: 12px 18px; font-weight: 700; font-size: 1rem; line-height: 1.4; }
+.barre nav a:hover { color: var(--rouge); }
+.barre nav .fort, .barre nav .fort:hover { background: var(--rouge); color: #fff; }
+.barre nav a:focus-visible { outline-offset: -5px; box-shadow: none; }
 
 .accueil { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: 0 var(--marge) clamp(20px, 4vh, 44px); }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.sans-3d .accueil h1 { position: absolute; inset: 14vh var(--marge) auto; width: auto; height: auto; clip-path: none; color: var(--texte); font-size: clamp(3rem, 11vw, 10rem); }
-.sans-3d h1 small { display: block; font-size: 0.3em; }
 .bas { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .phrase { max-width: 25rem; background: #fff; border: var(--trait); border-radius: 12px; padding: 20px 22px 24px; }
 .phrase strong { display: block; font-size: 1.7rem; margin-bottom: 8px; }
-.bouton { display: inline-block; margin-top: 16px; background: #000; color: #fff; text-decoration: none; font: 1.125rem/1 var(--titre); padding: 17px 22px 18px; border-radius: 7px; }
-.bouton:hover { background: var(--rouge); }
+.bouton { display: inline-block; margin-top: 16px; background: var(--rouge); color: #fff; text-decoration: none; font: 1.125rem/1 var(--titre); padding: 17px 22px 18px; border-radius: 7px; }
+.bouton:hover { background: #000; }
 
 /* La main : quatre 8, tenus en éventail comme au jeu. */
 .main-huit { text-align: center; }
@@ -57,7 +56,7 @@ main { position: relative; z-index: 1; }
 .rouge, .eventail .rouge { color: var(--rouge); }
 
 /* Les règles et les villes sont écrites sur des cartes à jouer. */
-article { min-height: 118svh; display: flex; align-items: center; padding: 0 var(--marge); }
+article { min-height: 100svh; display: flex; align-items: center; padding: 0 var(--marge); }
 .carte { background: #fff; border: var(--trait); border-radius: 18px; }
 article .carte { width: min(26.5rem, 100%); padding: 26px 30px 34px; }
 .carte > :not(.coin) { color: #000; }
@@ -68,7 +67,7 @@ article p + p { margin-top: 12px; }
 .route article:nth-child(even), .ensemble article { justify-content: flex-end; }
 .route article:nth-child(odd) { justify-content: flex-start; }
 
-.jeu { min-height: 112svh; padding: 0 var(--marge) 11svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 26px; }
+.jeu { min-height: 104svh; padding: 0 var(--marge) 8svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 26px; }
 .jeu h2 { font-size: clamp(1.7rem, 3vw, 2.6rem); background: #000; color: #fff; border-radius: 7px; padding: 12px 22px 15px; text-align: center; }
 .deux { display: flex; gap: clamp(14px, 2vw, 28px); }
 .deux .carte { width: clamp(150px, 19vw, 250px); aspect-ratio: 63 / 84; padding: 18px 20px 22px; text-decoration: none; display: flex; flex-direction: column; transition: transform .18s cubic-bezier(.2, .9, .3, 1.3); }
@@ -89,6 +88,7 @@ article p + p { margin-top: 12px; }
 footer { margin-top: 64px; font-size: 1rem; }
 footer p + p { margin-top: 6px; }
 
+@media (max-aspect-ratio: 85/100) { .affiche { background-image: url("images/affiche-haute.webp"); } }
 @media (max-width: 760px), (max-aspect-ratio: 85/100) {
   .barre { padding-top: 12px; } .barre nav a:not(.fort) { display: none; }
   .marque { width: 40px; height: 54px; font-size: 29px; }
@@ -97,7 +97,7 @@ footer p + p { margin-top: 6px; }
   .phrase .bouton { display: none; } .phrase strong { font-size: 1.35rem; margin-bottom: 4px; }
   .main-huit p { margin-bottom: 20px; font-size: 1rem; }
   .eventail button { width: 21vw; max-width: 104px; }
-  article { align-items: flex-end; padding-bottom: 13svh; }
+  article { align-items: flex-end; padding-bottom: 4svh; }
   article .carte { width: 100%; padding: 18px 20px 22px; }
   .coin { font-size: 3rem; margin-bottom: 14px; }
   .fin section { display: block; } .fin h2 { margin-bottom: 20px; }

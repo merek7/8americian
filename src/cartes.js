@@ -1,5 +1,6 @@
 // Les cartes du site, dessinées au trait plutôt que chargées : nettes à toute taille.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { matiere } from './encre.js';
 
 export const ENSEIGNES = {
@@ -54,4 +55,11 @@ export function carte(valeur, e) {
   const b = new THREE.Mesh(geo, matiere('IMAGE', { ...o, image: _dos })); b.rotation.y = Math.PI; g.add(b);
   if (!valeur) { const f = new THREE.Mesh(geo, b.material); f.position.z = 0.0004; g.add(f); }
   return g;
+}
+
+/** Des cartes de dos en un seul envoi. places : une Matrix4 par carte. */
+export function paquet(places) {
+  _dos ??= dos();
+  const g = mergeGeometries(places.map((m, i) => { const c = geo.clone().applyMatrix4(m); c.setAttribute('aInfo', new THREE.Float32BufferAttribute(Array(4).fill([(200 + i % 40) / 255, 0.8, 0]).flat(), 3)); return c; }));
+  const mat = matiere('IMAGE', { vertexColors: false, image: _dos }); mat.defines.FUSION = ''; return new THREE.Mesh(g, mat);
 }

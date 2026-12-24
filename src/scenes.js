@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { matiere, U } from './encre.js';
-import { carte } from './cartes.js';
+import { carte, paquet } from './cartes.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Personne } from './gens.js';
 import TOGO from './togo.json';
 
@@ -12,42 +13,46 @@ const lire = (nom) => (lus[nom] ??= chargeur.loadAsync(`modeles/${nom}.glb`));
 const tau = Math.PI * 2, rad = THREE.MathUtils.degToRad;
 export const TAPIS = 0.366;
 
-function habiller(objet, genre, part = 1, ombre = true) {
-  const lot = []; objet.traverse((o) => o.isMesh && lot.push(o));
-  for (const m of lot) {
-    m.material = matiere(genre, { part });
-    if (ombre) { const s = new THREE.Mesh(m.geometry, matiere('OMBRE_PORTEE')); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); m.parent.add(s); }
-  }
-  return objet;
+/** Range un objet immobile dans un lot : tout le décor part ensuite en un seul envoi à la carte graphique. */
+let identite = 8;
+function ranger(lot, objet, part, eclat = 0, garde = null) {
+  objet.updateWorldMatrix(true, true);
+  objet.traverse((m) => {
+    if (!m.isMesh) return;
+    const g = m.geometry, n = g.attributes.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), I = new Float32Array(n * 3), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
+    identite = 8 + ((identite - 7) % 180); const c = g.attributes.color;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m.matrixWorld).toArray(P, i * 3); v.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(nm).normalize().toArray(N, i * 3);
+      if (c) { C[i * 3] = c.getX(i); C[i * 3 + 1] = c.getY(i); C[i * 3 + 2] = c.getZ(i); } else C.fill(1, i * 3, i * 3 + 3);
+      I[i * 3] = identite / 255; I[i * 3 + 1] = part; I[i * 3 + 2] = eclat;
+    }
+    const f = new THREE.BufferGeometry(); for (const [k, t] of [['position', P], ['normal', N], ['color', C], ['aInfo', I]]) f.setAttribute(k, new THREE.BufferAttribute(t, 3));
+    const idx = g.index ? Array.from(g.index.array) : [...Array(n).keys()];
+    f.setIndex(garde ? idx.filter((_, i) => garde(c, idx[i - (i % 3)])) : idx); lot.push(f);
+  });
 }
+function fondre(lot, genre) { const m = matiere(genre); m.defines.FUSION = ''; const o = new THREE.Mesh(mergeGeometries(lot), m); o.frustumCulled = false; return o; }
 
 /** Le titre du jeu, dressé en volume derrière la table. */
 function lettres(police, texte, taille) {
   const g = new THREE.Group(); let x = 0;
-  const devant = matiere('', { vertexColors: false, teinte: '#ffffff', glow: 0.9 }), cote = matiere('', { vertexColors: false, teinte: '#d5232b' });
+  const lots = [];
   for (const ch of texte) {
     const l = police[ch], p = new THREE.ShapePath();
     for (const [op, ...v] of l.traits) op === 'm' ? p.moveTo(...v) : op === 'l' ? p.lineTo(...v) : op === 'q' ? p.quadraticCurveTo(...v) : p.currentPath.closePath();
     if (l.traits.length) {
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(p.toShapes(true), { depth: 0.16, bevelEnabled: false, curveSegments: 10 }), [devant, cote]);
-      m.position.x = x; g.add(m);
-      const o = new THREE.Mesh(m.geometry, matiere('OMBRE_PORTEE', { vertexColors: false })); o.position.x = x; g.add(o);
+      const geo = new THREE.ExtrudeGeometry(p.toShapes(true), { depth: 0.16, bevelEnabled: false, curveSegments: 6 }), z = geo.attributes.normal, C = [];
+      for (let i = 0; i < z.count; i++) C.push(...(Math.abs(z.getZ(i)) > 0.5 ? [1, 1, 1] : [0.66, 0.017, 0.024]));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); const m = new THREE.Mesh(geo); m.position.x = x; g.add(m);
     }
     x += l.avance;
   }
-  g.children.forEach((m) => { m.position.x -= x / 2; });
-  const boite = new THREE.Group(); g.scale.setScalar(taille); boite.add(g); boite.userData.large = x * taille; return boite;
+  g.children.forEach((m) => { m.position.x -= x / 2; }); g.scale.setScalar(taille); ranger(lots, g, 0, 0.55);
+  const boite = fondre(lots, ''); boite.add(new THREE.Mesh(boite.geometry, matiere('OMBRE_PORTEE'))); return boite;
 }
 
 /** Le modèle de la table porte des cartes peintes : ici on joue avec de vraies cartes, on les ôte. */
-function sansCartes(groupe) {
-  groupe.traverse((m) => {
-    if (!m.isMesh) return;
-    const g = m.geometry.clone(), c = g.attributes.color, i = g.index.array, garde = [];
-    for (let t = 0; t < i.length; t += 3) { const v = i[t], r = c.getX(v), b = c.getY(v); if (!(r > 0.35 && (b < 0.12 || b > 0.45))) garde.push(i[t], i[t + 1], i[t + 2]); }
-    g.setIndex(garde); m.geometry = g;
-  });
-}
+const sansCartes = (c, v) => { const r = c.getX(v), b = c.getY(v); return !(r > 0.35 && (b < 0.12 || b > 0.45)); };
 
 const doux = (t) => t * t * (3 - 2 * t);
 
@@ -57,33 +62,35 @@ export class Table {
     const S = this.scene;
     const [decor, police, ...gens] = await Promise.all([lire('decor'), fetch('modeles/lettres.json').then((r) => r.json()), ...['rahima', 'ayite', 'efoua', 'kossi'].map(lire)]);
     const piece = (nom) => decor.scene.getObjectByName('d_' + nom).clone(true);
-    const poser = (nom, x, z, tour = 0, taille = 1, genre = 'DECOR', part = 1, ombre = true) => {
-      const o = habiller(piece(nom), genre, part, ombre); const g = new THREE.Group(); g.add(o);
-      g.position.set(x, 0, z); g.rotation.y = rad(tour); g.scale.setScalar(taille); S.add(g); return g;
+    const loin = [], pres = [], ombres = [];
+    const poser = (nom, x, z, tour = 0, taille = 1, lot = loin, part = 1, y = 0, haut = taille) => {
+      const g = new THREE.Group(); g.add(piece(nom)); g.position.set(x, y, z); g.rotation.y = rad(tour); g.scale.set(taille, haut, taille);
+      const n = lot.length; ranger(lot, g, part, 0, nom === 'table_de_jeu' ? sansCartes : null); if (!y) ombres.push(...lot.slice(n));
     };
     const sol = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), matiere('SOL', { vertexColors: false, id: 3 / 255 })); sol.rotation.x = -Math.PI / 2; S.add(sol);
-    sansCartes(poser('table_de_jeu', 0, 0, 0, 1, '', 1));
-    poser('lampe_tempete', -0.17, -0.27, 0, 0.8, 'LAMPE', 1, false).position.y = TAPIS;
+    poser('table_de_jeu', 0, 0, 0, 1, pres);
+    const lampe = []; poser('lampe_tempete', -0.17, -0.27, 0, 0.8, lampe, 1, TAPIS); S.add(fondre(lampe, 'LAMPE'));
     U.uLampePos.value.set(-0.17, TAPIS + 0.22, -0.27);
     poser('cathedrale', 0, -10.5, 0, 1.25);
     poser('maison_coloniale', -5.6, -7.6, 28, 1.15); poser('immeuble_jaune', 5.7, -8.2, -26, 1.1);
     poser('immeuble_blanc', -9.4, -9.4, 34, 1.2); poser('immeuble_blanc', 9.6, -9.6, -34, 1.2);
     poser('cocotier_a', -2.95, -3.4, 200, 0.95); poser('cocotier_b', 3.3, -3.0, -20, 0.95); poser('cocotier_b', 5.2, -5.4, 140, 1.1);
-    poser('coin_efoua', -3.5, -2.3, 32, 0.75, 'DECOR', 0.55); poser('etal_fruits', 3.45, -2.3, -30, 0.8, 'DECOR', 0.55);
-    poser('taxi', 4.4, -3.9, 62, 0.85, 'DECOR', 0.6);
+    poser('coin_efoua', -3.5, -2.3, 32, 0.75, loin, 0.55); poser('etal_fruits', 3.45, -2.3, -30, 0.8, loin, 0.55);
+    poser('taxi', 4.4, -3.9, 62, 0.85, loin, 0.6);
     // Les quatre adversaires, sur leurs tabourets : mêmes places que dans le jeu.
     const R = 0.66 + 0.17;
     gens.forEach((g, i) => {
       const a = rad(-66 + 44 * i), x = Math.sin(a) * R, z = -Math.cos(a) * R + 0.06;
-      poser('tabouret_taille', x, z, 0, 1, '', 1).scale.y = 0.30 / 0.17;
+      poser('tabouret_taille', x, z, 0, 1, pres, 1, 0, 0.30 / 0.17);
       const p = new Personne(g, ['rahima', 'ayite', 'efoua', 'kossi'][i], { cartes: [5, 4, 5, 3][i], pose: 'table' });
       p.objet.position.set(x, 0.30, z); p.objet.rotation.y = Math.atan2(-x, 0.75 - z); S.add(p.objet); this.gens.push(p);
     });
+    S.add(fondre(loin, 'DECOR'), fondre(pres, ''), new THREE.Mesh(mergeGeometries(ombres), matiere('OMBRE_PORTEE')));
     this.titreLarge = lettres(police, '8 Américain', 0.62); this.titreLarge.position.set(0, 0.80, -1.75);
     this.titreHaut = new THREE.Group(); const huit = lettres(police, '8', 0.95), reste = lettres(police, 'Américain', 0.335);
     huit.position.y = 0.36; this.titreHaut.add(huit, reste); this.titreHaut.position.set(0, 1.05, -1.2);
     S.add(this.titreLarge, this.titreHaut);
-    for (let i = 0; i < 14; i++) { const c = carte(null); c.rotation.x = -Math.PI / 2; c.rotation.z = (i % 5 - 2) * 0.012; c.position.set(-0.13, TAPIS + 0.004 + i * 0.0018, 0.05); c.children.forEach((m) => { m.position.z += 0; }); S.add(c); }
+    S.add(paquet(Array.from({ length: 9 }, (_, i) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2, 0, (i % 5 - 2) * 0.012)).setPosition(-0.13, TAPIS + 0.004 + i * 0.0028, 0.05))));
     // Le sens du jeu, au centre du tapis : ne se montre qu'à la règle du 10.
     this.sens = new THREE.Group(); const blanc = matiere('', { vertexColors: false, teinte: '#ffffff', glow: 0.8 });
     for (let i = 0; i < 3; i++) {
@@ -107,11 +114,11 @@ export class Table {
   /** Pose une carte sur le tas ; `d` = qui la joue (-1 : la personne qui visite). */
   jouer(valeur, enseigne, sec = false, d = -1) {
     const c = carte(valeur, enseigne), n = this.tas.length;
-    const but = new THREE.Vector3(0.09 + ((n * 37) % 7 - 3) * 0.0022, TAPIS + 0.004 + Math.min(n, 12) * 0.0022, 0.05 + ((n * 53) % 7 - 3) * 0.0022);
+    const but = new THREE.Vector3(0.09 + ((n * 37) % 7 - 3) * 0.0022, TAPIS + 0.004 + Math.min(n, 5) * 0.0022, 0.05 + ((n * 53) % 7 - 3) * 0.0022);
     const de = d < 0 ? new THREE.Vector3(0.5, 0.42, 1.25) : this.gens[d].objet.position.clone().add(new THREE.Vector3(0, 0.3, 0)).lerp(but, 0.3);
     const tour = (((n * 29) % 11) - 5) * 0.035;
     this.scene.add(c); this.tas.push(c);
-    if (this.tas.length > 12) { const v = this.tas.shift(); this.scene.remove(v); this.tas.forEach((k, i) => { if (!k.userData.vole) k.position.y = TAPIS + 0.004 + i * 0.0022; }); but.y = TAPIS + 0.004 + 11 * 0.0022; }
+    if (this.tas.length > 6) { const v = this.tas.shift(); this.scene.remove(v); this.tas.forEach((k, i) => { if (!k.userData.vole) k.position.y = TAPIS + 0.004 + i * 0.0022; }); but.y = TAPIS + 0.004 + 5 * 0.0022; }
     if (sec) { c.position.copy(but); c.rotation.set(-Math.PI / 2, 0, tour); return Promise.resolve(); }
     c.userData.vole = true;
     return new Promise((fini) => this.vols.push({ c, de, but, tour, t: 0, fini }));
@@ -141,12 +148,12 @@ export class Route {
     const qui = ['efoua', 'kossi', 'napo', 'rahima', 'essowe', 'huitieme'];
     const [carteTogo, ...gens] = await Promise.all([lire('togo'), ...qui.map(lire)]);
     const o = carteTogo.scene; this.scene.add(o);
-    const fond = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), matiere('SOL', { vertexColors: false, id: 7 / 255 })); fond.rotation.x = -Math.PI / 2; fond.position.y = -0.02; this.scene.add(fond);
+    const fond = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), matiere('CIEL', { vertexColors: false })); fond.rotation.x = -Math.PI / 2; fond.position.y = -0.02; this.scene.add(fond);
     this.fait = []; this.reste = []; const poses = [];
     o.traverse((m) => {
       if (!m.isMesh) return;
       const n = m.name;
-      m.material = n.startsWith('fait') ? matiere('', { teinte: '#ffffff', glow: 1, vertexColors: false }) : n.startsWith('reste') ? matiere('', { teinte: '#000000', glow: 1, vertexColors: false }) : n === 'socle' ? matiere('SOL', { id: 7 / 255 }) : matiere('DECOR', { part: n === 'relief' ? 0.35 : n === 'mer' ? 0.5 : 0.2 });
+      m.material = n.startsWith('fait') ? matiere('', { teinte: '#ffffff', glow: 1, vertexColors: false }) : n.startsWith('reste') ? matiere('', { teinte: '#000000', glow: 1, vertexColors: false }) : n === 'socle' ? matiere('CIEL') : matiere('DECOR', { part: n === 'relief' ? 0.35 : n === 'mer' ? 0.5 : 0.2 });
       const v = TOGO.villes[n];      // la petite maquette de chaque ville, posée à côté de sa personne
       if (v) { const g = new THREE.Group(); g.position.set(v[0] + 0.42, v[1], v[2] - 0.12); poses.push([g, m]); }
       if (n.startsWith('fait')) this.fait[+n.slice(5)] = m; if (n.startsWith('reste')) this.reste[+n.slice(6)] = m;
