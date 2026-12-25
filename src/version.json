@@ -8,9 +8,8 @@
   "sha256": "22462a45261551dc1150dddd845b998a452963ad4fdcdcec37b993809aabfe43"
  },
  "windows": {
-  "version": "3.6",
-  "url": "https://github.com/merek7/8americian/releases/download/v3.6/8American.exe",
-  "octets": 212110568,
-  "sha256": "a12a0d6ccbc346c86181ea76d639bf4c16106ef065450242a47e167790e1dc49"
+  "url": "https://github.com/merek7/8americian/releases/download/v3.7/8American.exe",
+  "octets": 178814440,
+  "sha256": "3bb6f3d8d32778b4b7cad5d58c130fcd632db3c220ae24d831d41f5b3c5cff76"
  }
 }
