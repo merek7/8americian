@@ -1,15 +1,15 @@
 {
- "version": "3.8",
+ "version": "3.9",
  "etape": "bêta",
  "minimum": "",
  "android": {
-  "url": "https://github.com/merek7/8americian/releases/download/v3.8/8American.apk",
-  "octets": 136873036,
-  "sha256": "7f5c75a50f0b93e582cec39d5429037bc9dc2b0ad358c4708d5b5f8f36d40bc6"
+  "url": "https://github.com/merek7/8americian/releases/download/v3.9/8American.apk",
+  "octets": 148336432,
+  "sha256": "a10daa99da94ce47bb357f1debd241c8b5dae2af0e739f33f4685cb4a721ade0"
  },
  "windows": {
-  "url": "https://github.com/merek7/8americian/releases/download/v3.8/8American.exe",
-  "octets": 178819496,
-  "sha256": "646470870ffbbe8402aff9e16e052dba1307407afa7ef020647b5c7a8c2cb611"
+  "url": "https://github.com/merek7/8americian/releases/download/v3.9/8American.exe",
+  "octets": 190157896,
+  "sha256": "2313952fcf062bb1ab39977ec46b54e3ad7a0d7b57d8cc08f2c3662128861050"
  }
 }
